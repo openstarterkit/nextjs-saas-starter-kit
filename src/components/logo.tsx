@@ -1,4 +1,3 @@
-import { Zap } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { siteConfig } from "@/config/site"
 import { isKitSite } from "@/config/kit"
@@ -13,6 +12,19 @@ import { neutralMarkPath } from "@/config/brand"
  * name to gradient-highlight it (e.g. "Starter" in "OpenStarterKit"). Unset,
  * the name renders plainly — the neutral default.
  */
+
+/**
+ * The socket head on its own, in the current colour: the OpenStarterKit mark
+ * wherever the kit's site shows its symbol outside the logo, from the hero
+ * button to the badge. The tile, if any, comes from whoever uses it.
+ */
+export function MarkGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+      <path d={neutralMarkPath} fill="currentColor" fillRule="evenodd" />
+    </svg>
+  )
+}
 
 export function LogoMark({
   className,
@@ -29,7 +41,8 @@ export function LogoMark({
    * and all of them turning at once is noise, and in a mockup it would be
    * someone else's logo moving.
    *
-   * Only the placeholder head turns, never the kit's bolt, and reduced-motion
+   * On the kit's site the mark does not spin (it screws in on hover; the
+   * loader turns it on its own), and reduced-motion
    * switches it off through the reset in globals.css.
    */
   animated?: boolean
@@ -37,7 +50,7 @@ export function LogoMark({
    * Renders a stand-in mark instead of this deployment's own: a black tile
    * with the white socket head, even on the kit's site (a hairline ring keeps
    * the tile visible on a dark surface). For screenshots and mockups
-   * that depict *someone else's* product, where our bolt would claim it as
+   * that depict *someone else's* product, where our mark would claim it as
    * ours.
    */
   generic?: boolean
@@ -47,7 +60,7 @@ export function LogoMark({
     <span
       className={cn(
         "flex h-8 w-8 items-center justify-center rounded-lg",
-        // Light: a solid tile with a white bolt, so the logo matches the
+        // Light: a solid tile with a white head, so the logo matches the
         // favicon this kit generates (src/app/icon.tsx), which has always been
         // a solid tile. Dark stays tinted: a solid block reads as a hole on a
         // dark surface.
@@ -62,18 +75,25 @@ export function LogoMark({
         className
       )}
     >
-      {/* The bolt is the OpenStarterKit mark and stays on the kit's own site
-          and on the attribution badge. Everywhere else the placeholder is the
-          socket head from `neutralMarkPath`: a clone should not ship wearing
-          our symbol, and with the badge in the footer the same bolt would
-          appear twice on one page meaning two different things.
-          Both filled. The head stays a size down from the bolt so the solid
+      {/* One head, two roles. On the kit's own site it is the OpenStarterKit
+          mark: white on the brand blue, a size up, screwing in on hover. In a
+          clone it is the placeholder: black, a size down and still, the
+          stand-in you replace with your own logo.
+          Both filled. The placeholder stays a size down from ours so the solid
           shape keeps some tile around it instead of filling the whole square;
           it covers more of its box than a lucide icon does, which is what
           keeps this 18px the same 18px it always was (see neutralMarkPath).
           Swap this together with src/app/icon.tsx when you rebrand. */}
       {useOwnMark ? (
-        <Zap className={cn("h-5 w-5 fill-current", iconClassName)} />
+        <MarkGlyph
+          className={cn(
+            // Never turning on its own: it screws in a third of a turn when the
+            // logo is hovered. `animated` is the placeholder's slow spin and
+            // does not apply here; the loader turns it through iconClassName.
+            "h-[21px] w-[21px] origin-center transition-transform duration-500 ease-[cubic-bezier(.34,1.56,.64,1)] group-hover/logo:rotate-[120deg] motion-reduce:transition-none",
+            iconClassName
+          )}
+        />
       ) : (
         <svg
           viewBox="0 0 24 24"
@@ -132,7 +152,7 @@ export function Logo({
   animated?: boolean
 }) {
   return (
-    <span className={cn("flex items-center gap-2", className)}>
+    <span className={cn("group/logo flex items-center gap-2", className)}>
       <LogoMark className={markClassName} generic={generic} animated={animated} />
       <LogoWordmark className={wordmarkClassName} generic={generic} />
     </span>

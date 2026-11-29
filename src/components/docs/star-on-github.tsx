@@ -18,6 +18,9 @@ import { siteConfig } from "@/config/site"
  * the same block for its own project, and a clone without a public repository
  * renders nothing rather than a button that credits someone else.
  *
+ * A plain grey outline, the same as the navbar's star on the kit's site and
+ * the site's other secondary buttons: the brand gradient is for buying.
+ *
  * No star count on purpose. A number is social proof once it is flattering and
  * an argument against you before then, and a control that has to be removed
  * later is worse than one that never claimed anything. Add it when it helps.
@@ -46,7 +49,7 @@ export async function StarOnGitHub() {
         href={repo}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-glow [background-image:var(--gradient-brand)]"
+        className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-background/60 px-4 text-sm font-semibold text-foreground transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent"
       >
         <GithubIcon className="h-4 w-4 shrink-0" />
         {tCommon("starOnGitHub")}

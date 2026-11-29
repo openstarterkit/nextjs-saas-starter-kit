@@ -1,5 +1,6 @@
 import { DocsSidebar } from "@/components/docs/docs-sidebar"
 import { StarOnGitHub } from "@/components/docs/star-on-github"
+import { DocsHelp } from "@/components/docs/docs-help"
 
 // Two-column docs shell: sticky sidebar on the left, content on the right.
 // This layout wraps the /docs overview page inside the (public) route group
@@ -14,6 +15,7 @@ export default function DocsLayout({ children }: { children: React.ReactNode }) 
       {/* Every page of the docs ends with it, the index included: it is the
           one place a reader is asked for anything. */}
       <StarOnGitHub />
+      <DocsHelp />
     </div>
   )
 }

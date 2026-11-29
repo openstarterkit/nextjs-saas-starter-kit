@@ -1,4 +1,4 @@
-import { Zap } from "lucide-react"
+import { MarkGlyph } from "@/components/logo"
 
 /**
  * "Built with OpenStarterKit" attribution badge.
@@ -46,7 +46,7 @@ export function PoweredBy() {
           leaving it behind would make it the one place where the old mark
           survives, replicated in every clone. */}
       <span className="flex h-4 w-4 items-center justify-center rounded bg-[#2563eb] text-white dark:bg-[#2563eb]/10 dark:text-[#2563eb]">
-        <Zap className="h-2.5 w-2.5 fill-current" />
+        <MarkGlyph className="h-3 w-3" />
       </span>
       <span className="tracking-tight">
         Built with <span className="font-bold text-foreground">Open</span>

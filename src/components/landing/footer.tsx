@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { newTab } from "@/lib/new-tab"
 import { GithubIcon } from "@/components/icons/github"
+import { DiscordIcon } from "@/components/icons/discord"
 import { PoweredBy } from "@/components/powered-by"
 import { ContactDialog } from "@/components/landing/contact-dialog"
 import { Logo } from "@/components/logo"
@@ -70,6 +71,17 @@ export function Footer() {
                   className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                 >
                   <XIcon />
+                </a>
+              )}
+              {siteConfig.links.discord && (
+                <a
+                  href={siteConfig.links.discord}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Discord"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                >
+                  <DiscordIcon className="h-4 w-4" />
                 </a>
               )}
             </div>

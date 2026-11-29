@@ -35,7 +35,12 @@ const VIDEO = {
   poster: "/videos/quick-setup-poster.webp",
 }
 
-export function SetupVideo() {
+/**
+ * The recording itself, with its play and pause button: used by the section
+ * below the features and, on the kit's site, in place of the drawn dashboard
+ * in the hero. `className` sizes the frame.
+ */
+export function SetupVideoPlayer({ className }: { className?: string }) {
   const t = useTranslations("setupVideo")
   const videoRef = useRef<HTMLVideoElement>(null)
   const [load, setLoad] = useState(false)
@@ -77,17 +82,7 @@ export function SetupVideo() {
   }, [load])
 
   return (
-    <section id="setup" className="py-24">
-      {/* The same container as the feature grid above, so the video lines up
-          with the cards. */}
-      <div className="mx-auto max-w-6xl px-6 lg:px-12">
-        <Reveal className="mb-12 text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{t("title")}</h2>
-          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">{t("subtitle")}</p>
-        </Reveal>
-
-        <Reveal delay={100}>
-          <div className="relative overflow-hidden rounded-2xl border border-border shadow-[var(--shadow-glow)]">
+          <div className={cn("relative overflow-hidden rounded-2xl border border-border shadow-[var(--shadow-glow)]", className)}>
             <video
               ref={videoRef}
               className="block aspect-[8/5] w-full bg-secondary"
@@ -127,6 +122,23 @@ export function SetupVideo() {
               </span>
             </button>
           </div>
+  )
+}
+
+export function SetupVideo() {
+  const t = useTranslations("setupVideo")
+  return (
+    <section id="setup" className="py-24">
+      {/* The same container as the feature grid above, so the video lines up
+          with the cards. */}
+      <div className="mx-auto max-w-6xl px-6 lg:px-12">
+        <Reveal className="mb-12 text-center">
+          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">{t("title")}</h2>
+          <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">{t("subtitle")}</p>
+        </Reveal>
+
+        <Reveal delay={100}>
+          <SetupVideoPlayer />
         </Reveal>
 
         <Reveal className="mt-8 text-center">

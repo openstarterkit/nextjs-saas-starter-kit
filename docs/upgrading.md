@@ -39,6 +39,12 @@ Conflicts land where you edited the same lines the release did. That is the hone
 
 Read the [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md) before a MAJOR. It says what moved.
 
+## 2.7.0: a new OpenStarterKit mark, and a link to your community
+
+A MINOR: `git pull`, `npm install`. Nothing to migrate. `NEXT_PUBLIC_DISCORD_URL` is optional: leave it unset and nothing changes.
+
+**Where a merge may conflict.** `src/components/powered-by.tsx`, if you restyled the *Built with* badge: its mark is now `MarkGlyph` from `src/components/logo.tsx`. `src/components/docs/star-on-github.tsx`, if you changed the button at the end of the docs: it is now a plain outline. The two docs layouts, if you changed the help line at the bottom: it moved into `src/components/docs/docs-help.tsx`. Your logo in `src/components/logo.tsx` and `src/app/icon.tsx` is untouched unless you edited the same lines, where the kit's own mark is drawn.
+
 ## 2.6.1: no hreflang to untranslated pages, share images without a redirect
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.

@@ -66,7 +66,16 @@ export async function Navbar() {
               {/* Where the link goes decides the word: the demo has no account
                   of yours to sign in to. */}
               <Button asChild variant="ghost" size="sm" className="hidden xl:inline-flex"><Link href={siteConfig.links.demo ?? "/login"} {...newTab(siteConfig.links.demo)}>{siteConfig.links.demo ? t("demo") : t("signIn")}</Link></Button>
-              <Button asChild variant="gradient" size="sm" className="hidden xl:inline-flex">
+              {/* The star asks for GitHub's own gesture, so it wears the plain
+                  grey outline of the site's secondary buttons instead of the
+                  brand gradient, which stays for buying. A clone's "Get
+                  started" keeps the gradient. */}
+              <Button
+                asChild
+                variant={starHref ? "outline" : "gradient"}
+                size="sm"
+                className="hidden xl:inline-flex"
+              >
                 {starHref ? (
                   <a href={starHref} target="_blank" rel="noreferrer">
                     <GithubIcon className="h-4 w-4" />

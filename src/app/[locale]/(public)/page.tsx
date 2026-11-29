@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { Hero } from "@/components/landing/hero"
 import { Features } from "@/components/landing/features"
-import { SetupVideo } from "@/components/landing/setup-video"
 import { Pricing } from "@/components/landing/pricing"
 import { PlanPricing } from "@/components/landing/plan-pricing"
 import { FAQ } from "@/components/landing/faq"
@@ -51,8 +50,8 @@ export default async function LandingPage() {
       />
       <Hero />
       <Features />
-      {/* The kit's own site only: a recorded run from clone to dashboard. */}
-      {isKitSite && <SetupVideo />}
+      {/* The kit's own site shows its recorded run from clone to dashboard in
+          the hero now; SetupVideo stays available as a section. */}
       {isKitSite ? <Pricing /> : <PlanPricing />}
       <FAQ withJsonLd />
     </>

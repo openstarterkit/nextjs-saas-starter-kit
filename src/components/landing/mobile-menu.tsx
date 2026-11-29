@@ -103,7 +103,7 @@ export function MobileMenu({
                   href={starHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="font-semibold text-primary"
+                  className="font-semibold text-foreground"
                 >
                   <GithubIcon className="h-4 w-4" />
                   {tCommon("starOnGitHub")}

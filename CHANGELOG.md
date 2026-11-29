@@ -7,6 +7,25 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [2.7.0] - 2026-11-29
+
+🔩 **OpenStarterKit has a new look.** The project is growing, and so is its mark. It's a screw: the small part that holds a structure together. That's what OpenStarterKit is meant to be for builders: you move fast, the structure holds. Same project, same philosophy, same commitment to open source.
+
+In your app the new mark only shows in the *Built with OpenStarterKit* badge. Acme, the sample product, keeps its black screw as the placeholder for your own logo. Also in this release: a link to your community, if you have one. A MINOR: `git pull`, `npm install`. Nothing to migrate, and the new variable is optional: leave it unset and nothing changes.
+
+### Added
+
+- **`NEXT_PUBLIC_DISCORD_URL`**: the invite to your community. Set, it adds a Discord icon next to GitHub and X in the footer, and *Ask on Discord* to the help line at the end of the docs. Unset, neither shows
+- **The help line closes the docs overview too**, not only the guides: *Need help?* with *Contact Support*, and *Ask on Discord* when the variable is set
+
+### Changed
+
+- **The *Built with OpenStarterKit* badge shows the new mark**, a screw head on the brand blue in place of the lightning bolt. Same place, same link, same switch to hide it (`NEXT_PUBLIC_REMOVE_BRANDING="true"`)
+- **The *Star on GitHub* button at the end of the docs is a plain outline**, like the site's other secondary buttons, instead of the brand gradient, which stays for the calls to action
+- **Dependencies**: `effect` 3.22.1 or later through an override, for a high advisory in a library that Prisma's config and the form resolver pull in; the kit does not use the affected code, and `npm audit` is clean again
+
+---
+
 ## [2.6.1] - 2026-11-12
 
 🔎 **Two fixes for how search engines and share previews read your pages.** Every page told search engines it had an Italian version, translated or not, and the share image of a blog post sat behind a redirect. A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure.

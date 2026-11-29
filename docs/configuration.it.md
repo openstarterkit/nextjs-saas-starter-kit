@@ -2,7 +2,7 @@
 title: Configurazione
 description: "Ogni variabile d'ambiente spiegata: database, OAuth, Stripe, email, marchio."
 translated_from: configuration.md
-source_checksum: 31c25efe1994
+source_checksum: b5714e15a89b
 ---
 
 # Configurazione
@@ -137,7 +137,7 @@ Il kit arriva **neutro**: un nome segnaposto e un tema nero con scala di grigi, 
 
 - `src/config/site.ts`: nome, tagline, descrizione, email di contatto, link
 - `src/components/logo.tsx`: il simbolo del logo (cambia l'icona); la scritta segue `siteConfig.name`
-- `src/app/icon.tsx`: la favicon, disegnata con lo stesso simbolo e generata al build, quindi non c'è nessun `.ico` da ridisegnare. Prende da sola il tuo colore d'accento; cambia il fulmine qui quando cambi il simbolo del logo.
+- `src/app/icon.tsx`: la favicon, disegnata con lo stesso simbolo e generata al build, quindi non c'è nessun `.ico` da ridisegnare. Prende da sola il tuo colore d'accento; cambia il simbolo qui quando cambi quello del logo.
 - `src/app/globals.css`: i token di colore sotto `:root` e `.dark` (`--primary`, `--primary-2`, `--gradient-brand`)
 - `src/app/globals.css`: gli sfondi decorativi dell'hero, `.bg-grid` (griglia tenue) e `.bg-glow` (alone d'accento). Sono puramente estetici, quindi svuotare una regola li toglie ovunque siano usati: hero della landing, pagine di accesso e 404.
 
@@ -151,7 +151,7 @@ Il kit arriva **neutro**: un nome segnaposto e un tema nero con scala di grigi, 
 | `NEXT_PUBLIC_SEO_TITLE` | Titolo per `<title>` e per i risultati di ricerca. Se non lo imposti, il titolo è `nome \| tagline`. Impostalo quando le parole che la gente cerca non sono l'affermazione che vuoi sulla pagina: lo slogan resta dove lo legge una persona, questo lavora per la macchina. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Indirizzo di contatto pubblico. |
 | `NEXT_PUBLIC_MAINTAINER_NAME`, `NEXT_PUBLIC_MAINTAINER_URL` | Chi costruisce il prodotto, mostrato in una sezione «Who builds it» nella pagina About. La sezione sparisce del tutto quando il nome non è impostato; l'indirizzo è facoltativo e il nome rende comunque, senza link. |
-| `NEXT_PUBLIC_GITHUB_ORG_URL`, `NEXT_PUBLIC_X_URL` | Link social; le icone nel footer si nascondono quando non ci sono. |
+| `NEXT_PUBLIC_GITHUB_ORG_URL`, `NEXT_PUBLIC_X_URL`, `NEXT_PUBLIC_DISCORD_URL` | Link social (quello di Discord è l'invito a un server); le icone nel footer si nascondono quando non ci sono. |
 | `NEXT_PUBLIC_BRAND_WORDMARK_ACCENT` | La porzione del nome da evidenziare col gradiente nel logo. |
 | `NEXT_PUBLIC_BRAND_PRIMARY`, `NEXT_PUBLIC_BRAND_PRIMARY_2` | Colori d'accento (esadecimali). Gradiente, alone e immagini Open Graph li seguono da soli. |
 | `NEXT_PUBLIC_BRAND_GRADIENT` | Gradiente CSS completo, se preferisci scriverlo invece di farlo derivare. |

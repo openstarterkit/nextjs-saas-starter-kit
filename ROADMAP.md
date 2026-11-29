@@ -131,7 +131,7 @@ An admin panel that keeps up as users grow, and a way to upgrade for whoever is 
 - **2.5.2**: a public demo no longer shows its visitors each other's IP address, and nobody can end someone else's session there
 - **2.5.3**: Better Auth 1.7.18, and the kit's rules on two-factor sign-in, the demo, emails, one-time payments and the newsletter export enforced wherever a request arrives
 
-## ✅ v2.6 - Consent and a mirror *(current)*
+## ✅ v2.6 - Consent and a mirror
 A cookie consent banner you can switch on, and the kit on GitLab too.
 
 - **Cookie consent, off by default**: a banner with Accept and Reject that look the same, and `<ConsentScript>` to load tracking scripts only after a yes
@@ -139,7 +139,15 @@ A cookie consent banner you can switch on, and the kit on GitLab too.
 - **Live demos on another domain open in a new tab**
 - **2.6.1**: pages declare only the languages they really have, and blog share images answer without a redirect
 
-## 🎯 Pro & Pro Studio - Teams *(paid, launching November 19)*
+## ✅ v2.7 - A new mark and your community *(current)*
+A new OpenStarterKit mark, and a way to point your users to your community.
+
+- **A new mark**: a screw head in place of the lightning bolt, in the *Built with OpenStarterKit* badge
+- **`NEXT_PUBLIC_DISCORD_URL`**: a Discord icon in the footer and *Ask on Discord* at the end of the docs, only when set
+- **The help line closes the docs overview too**
+- **`effect` 3.22.1 or later**, and `npm audit` clean again
+
+## 🎯 Pro & Pro Studio - Teams *(paid, available now)*
 The paid tier, built on this kit for products where people work together. A one-time purchase with updates for life.
 
 **Dates**

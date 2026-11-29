@@ -41,7 +41,7 @@ export const siteConfig = {
    */
   llmsSummary: process.env.NEXT_PUBLIC_LLMS_SUMMARY || null,
 
-  version: "2.6.1",
+  version: "2.7.0",
   description:
     process.env.NEXT_PUBLIC_BRAND_DESCRIPTION ||
     (isKitSite
@@ -78,6 +78,8 @@ export const siteConfig = {
       (isKitSite ? "https://github.com/openstarterkit" : null),
     /** X / Twitter profile — the footer icon hides when unset. */
     x: process.env.NEXT_PUBLIC_X_URL || (isKitSite ? "https://x.com/openstarterkit" : null),
+    /** Discord server invite: the footer icon and the docs link hide when unset. */
+    discord: process.env.NEXT_PUBLIC_DISCORD_URL || (isKitSite ? "https://discord.gg/hpbTQ6h3pR" : null),
     /**
      * Live demo URL. When set, the sign-in link on the public pages points
      * here instead of the local /login and reads "Demo": useful when this

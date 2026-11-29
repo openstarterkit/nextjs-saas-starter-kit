@@ -74,7 +74,7 @@ export function BrandLoader({
           <LogoMark
             animated
             className="h-11 w-11 rounded-2xl ring-1 ring-primary/15"
-            iconClassName="h-6 w-6 [animation-duration:1.6s]"
+            iconClassName="h-6 w-6 animate-spin-mark [animation-duration:1.6s]"
           />
         </span>
       </div>

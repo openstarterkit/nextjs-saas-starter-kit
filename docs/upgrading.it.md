@@ -2,7 +2,7 @@
 title: Aggiornare
 description: Prendere una versione nuova del kit senza perdere il proprio lavoro, e sapere prima quanto costa.
 translated_from: upgrading.md
-source_checksum: cd63316fc429
+source_checksum: 48456cdcffd3
 ---
 
 # Aggiornare
@@ -45,6 +45,12 @@ npx prisma migrate deploy
 I conflitti nascono dove hai modificato le stesse righe toccate dalla release. È il costo onesto di possedere il codice, ed è più piccolo di quanto sembri se il tuo lavoro vive dove il kit se lo aspetta: le tue rotte sotto `src/app`, i tuoi componenti in cartelle proprie, i tuoi testi in `src/locales`. I file che vanno in conflitto più spesso sono quelli che tutti modificano: `src/config/site.ts`, i file dei messaggi, `prisma/schema.prisma`.
 
 Prima di una MAJOR leggi il [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md). Dice cosa si è spostato.
+
+## 2.7.0: un nuovo simbolo di OpenStarterKit, e un link alla tua community
+
+Una MINOR: `git pull`, `npm install`. Niente da migrare. `NEXT_PUBLIC_DISCORD_URL` è facoltativa: se non la imposti non cambia nulla.
+
+**Dove un merge può andare in conflitto.** `src/components/powered-by.tsx`, se hai ridisegnato il badge *Built with*: il suo simbolo ora è `MarkGlyph` da `src/components/logo.tsx`. `src/components/docs/star-on-github.tsx`, se hai cambiato il pulsante in fondo ai docs: ora è un semplice contorno. I due layout dei docs, se hai cambiato la riga d'aiuto in fondo: si è spostata in `src/components/docs/docs-help.tsx`. Il tuo logo in `src/components/logo.tsx` e `src/app/icon.tsx` non cambia, a meno che tu non abbia toccato le stesse righe, dove è disegnato il simbolo del kit.
 
 ## 2.6.1: niente hreflang verso pagine non tradotte, anteprime senza rimando
 
