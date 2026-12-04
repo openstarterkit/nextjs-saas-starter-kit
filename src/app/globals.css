@@ -75,8 +75,12 @@
    switch is hidden. Below 640 the full-screen menu (MobileSidebar) shows the
    sidebar's parts at full size. */
 @custom-variant sidebar-collapsed {
-  &:where(html.sidebar-collapsed *) {
-    @slot;
+  /* The saved choice of the collapse switch, from 640px only: below, the
+     sidebar is the full-screen menu, and its labels always show. */
+  @media (min-width: 640px) {
+    &:where(html.sidebar-collapsed *) {
+      @slot;
+    }
   }
   @media (min-width: 640px) and (max-width: 699.98px) {
     &:where(html *) {

@@ -2,7 +2,7 @@
 title: Aggiornare
 description: Prendere una versione nuova del kit senza perdere il proprio lavoro, e sapere prima quanto costa.
 translated_from: upgrading.md
-source_checksum: caabf881b7d8
+source_checksum: 5a49deb9d03c
 ---
 
 # Aggiornare
@@ -47,6 +47,15 @@ I conflitti nascono dove hai modificato le stesse righe toccate dalla release. �
 Ogni versione qui sotto elenca, uno per riga, i file dove un merge può andare in conflitto: cerca i tuoi e salta il resto. Un file che non hai mai modificato prende la versione nuova da solo.
 
 Prima di una MAJOR leggi il [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md). Dice cosa si è spostato.
+
+## 2.7.2: il menu del telefono mostra i testi dopo aver ridotto la sidebar
+
+Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare.
+
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/app/globals.css` (la variante `sidebar-collapsed`): lo stato ridotto salvato vale da 640px di larghezza.
+- `src/components/landing/hero.tsx` (gli import dell'hero): `ArrowRight` non è più importato.
 
 ## 2.7.1: la sidebar sul telefono, e una conferma prima di ciò che non si annulla
 

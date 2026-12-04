@@ -44,3 +44,21 @@ test("the sidebar is a full-screen menu on a phone, icons from 640px, open from 
   await page.setViewportSize({ width: 900, height: 800 })
   await expect.poll(async () => (await sidebar.boundingBox())?.width).toBe(240)
 })
+
+test("a sidebar collapsed on a wide screen still shows its labels in the phone's menu", async ({ page }) => {
+  await page.goto("/signup")
+  await page.getByPlaceholder("you@example.com").fill(freshEmail())
+  await page.getByPlaceholder(/Password/).fill(password)
+  await page.getByRole("button", { name: "Create account" }).click()
+  await page.waitForURL("**/dashboard", { timeout: 20_000 })
+
+  // The switch saves its choice in the browser, so it outlives the width.
+  await page.setViewportSize({ width: 900, height: 800 })
+  await page.getByRole("button", { name: "Collapse sidebar" }).click()
+  await expect.poll(async () => (await page.locator("aside").boundingBox())?.width).toBe(64)
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.getByRole("button", { name: "Open navigation" }).click()
+  const panel = page.getByRole("dialog", { name: "Menu" })
+  await expect(panel.getByText("Projects", { exact: true })).toBeVisible()
+})

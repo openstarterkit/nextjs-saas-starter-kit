@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [2.7.2] - 2026-12-04
+
+🩹 **The phone's menu shows its labels again after the sidebar was collapsed.** A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure.
+
+### Fixed
+
+- **Labels in the phone's menu.** Collapsing the sidebar on a wide screen is remembered by the browser, and below 640px the full-screen menu then showed its icons only. The collapsed state now applies from 640px, where the sidebar is; the phone's menu always shows icons and labels, and the sidebar is still collapsed when you widen the window again. An end-to-end test covers it
+- **No unused import in the hero**: `ArrowRight` is no longer imported in `src/components/landing/hero.tsx`
+
+---
+
 ## [2.7.1] - 2026-12-04
 
 📱 **The dashboard on a phone, and a confirmation before what cannot be undone.** On a phone the hamburger now opens the sidebar over the whole screen, with your account at its foot. Deleting a project and making someone an admin ask first, and password sign-in has a rate limit of its own. A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure. One file is gone, `mobile-nav.tsx`: if you added entries to it, [Upgrading](./docs/upgrading.md) says where they go.
@@ -862,6 +873,7 @@ We found it while checking whether the issuer format was worth reporting upstrea
 - Production build: 0 TypeScript errors, 0 ESLint errors, 14 routes
 - Stack chosen best-of-breed with **no vendor lock-in**: every component is swappable
 
+[2.7.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.2
 [2.7.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.1
 [2.7.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.0
 [2.6.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.6.1

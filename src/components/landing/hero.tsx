@@ -2,7 +2,6 @@ import Link from "next/link"
 import { newTab } from "@/lib/new-tab"
 import {
   ArrowDown,
-  ArrowRight,
   Sparkles,
   LayoutGrid,
   FolderKanban,

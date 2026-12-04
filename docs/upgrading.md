@@ -41,6 +41,15 @@ Each version below lists the files where a merge may conflict, one per line: loo
 
 Read the [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md) before a MAJOR. It says what moved.
 
+## 2.7.2: the phone's menu shows its labels after the sidebar was collapsed
+
+A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
+
+**Where a merge may conflict, if you changed these files**
+
+- `src/app/globals.css` (the `sidebar-collapsed` variant): the saved collapsed state applies from 640px wide.
+- `src/components/landing/hero.tsx` (the hero's imports): `ArrowRight` is no longer imported.
+
 ## 2.7.1: the sidebar on a phone, and a confirmation before what cannot be undone
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
