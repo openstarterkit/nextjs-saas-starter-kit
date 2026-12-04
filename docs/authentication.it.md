@@ -2,7 +2,7 @@
 title: Autenticazione
 description: OAuth, magic link, email e password, reset e collegamento degli account.
 translated_from: authentication.md
-source_checksum: 1e75ff2b36d3
+source_checksum: 82347b532274
 ---
 
 # Autenticazione
@@ -91,7 +91,7 @@ Tre di queste righe sono decisioni, non impostazioni predefinite, e ognuna merit
 
 **Il reset della password non è lo stesso buco**, e vale la pena sapere perché: dopo un reset si rientra comunque da email e password, che il codice lo chiedono.
 
-**A OAuth non chiediamo un TOTP sopra**, perché un secondo fattore dalla parte di Google è compito di Google, e lo fa meglio. Ma la metà automatica del collegamento degli account viene rifiutata per questi account: vedi più sotto.
+**A chi entra con Google o GitHub non chiediamo un secondo fattore**, perché il secondo fattore dalla parte del provider è compito del provider, e lo fa meglio. Ma la metà automatica del collegamento degli account viene rifiutata per questi account: vedi più sotto.
 
 **Gli accessi dev e demo** aprono una sessione senza verificare niente, quindi un controllo lì sorveglierebbe una porta senza serratura. A tenerli al sicuro è quello che li ha sempre tenuti al sicuro: dev è rifiutato fuori dallo sviluppo, demo esiste solo quando `DEMO_MODE` è attivo. In più l'account demo non può attivare la verifica in due passaggi, perché il ripristino notturno lascerebbe il visitatore successivo con un fattore che nessuno possiede.
 

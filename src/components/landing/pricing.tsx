@@ -136,10 +136,9 @@ export function Pricing({
           </Reveal>
 
           {/* Pro: the launch date where the price will go. The features are
-              the "Included at launch" list of ROADMAP.md, in the same order,
-              and the last line is the sentence that follows it there:
-              change the two together. No figure until the launch price is
-              announced. */}
+              what the Pro includes, as /pro and the Pro section of ROADMAP.md
+              describe it: change them together. No figure until the launch
+              price is announced. */}
           <Reveal delay={100}>
             <Card className="border-gradient-brand relative flex h-full flex-col overflow-hidden shadow-[var(--shadow-glow)]">
               <CardHeader className="pt-8">

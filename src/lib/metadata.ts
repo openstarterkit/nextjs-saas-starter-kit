@@ -21,7 +21,19 @@ import { siteConfig } from "@/config/site"
  * Relative on purpose: `metadataBase` in the root layout makes it absolute, so
  * a preview deployment advertises itself rather than production.
  */
-const OG_IMAGE = "/opengraph-image"
+const OG_IMAGE = versioned("/opengraph-image")
+
+/**
+ * A share image's address with the kit's version on it, `?v=2.7.1`.
+ *
+ * Platforms cache a link preview by the image's URL, for days or weeks, and a
+ * redeploy does not tell them anything changed: after a new mark or a new
+ * headline, the old card kept showing on every share. A new version is a new
+ * address, so each release gets fetched again. The routes ignore the query.
+ */
+export function versioned(url: string): string {
+  return `${url}?v=${siteConfig.version}`
+}
 
 /**
  * Builds a page's metadata, including the Open Graph and Twitter blocks.

@@ -8,6 +8,7 @@ import remarkGfm from "remark-gfm"
 import { rehypeShikiPlugin } from "@/lib/shiki"
 import { CodeBlock } from "@/components/blog/code-block"
 import { getAllPosts, getPost, categorySlug, formatPostDate } from "@/lib/blog"
+import { versioned } from "@/lib/metadata"
 import { extractToc, slugify, nodeText } from "@/lib/toc"
 import { breadcrumbJsonLd, type Crumb } from "@/lib/breadcrumb"
 import { BreadcrumbTrail } from "@/components/ui/breadcrumb"
@@ -28,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!post) return {}
   const url = `${siteConfig.url}/blog/${post.slug}`
   // Served by src/app/og/blog/[slug]/route.tsx, at the address shared here.
-  const image = `${siteConfig.url}/og/blog/${post.slug}`
+  const image = versioned(`${siteConfig.url}/og/blog/${post.slug}`)
   return {
     title: `${post.title} | ${siteConfig.name}`,
     description: post.description,

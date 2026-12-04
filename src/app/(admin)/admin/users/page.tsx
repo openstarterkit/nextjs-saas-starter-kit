@@ -124,7 +124,7 @@ export default async function AdminUsersPage({
                 </div>
                 {user.role !== "ADMIN" && (
                   <div className="mt-3">
-                    <PromoteUserButton userId={user.id} currentRole={user.role} />
+                    <PromoteUserButton userId={user.id} email={user.email} currentRole={user.role} />
                   </div>
                 )}
               </div>
@@ -183,7 +183,7 @@ export default async function AdminUsersPage({
                       </span>
                     </TableCell>
                     <TableCell>
-                      <PromoteUserButton userId={user.id} currentRole={user.role} />
+                      <PromoteUserButton userId={user.id} email={user.email} currentRole={user.role} />
                     </TableCell>
                   </TableRow>
                 ))}

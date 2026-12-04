@@ -66,7 +66,7 @@ export function HeaderBreadcrumbs({
   })
 
   return (
-    <div className="hidden min-w-0 items-center gap-2 md:flex">
+    <div className="hidden min-w-0 items-center gap-2 sm:flex">
       {/* A thin rule between the sidebar toggle and the trail: the command on
           one side, where you are on the other. The negative margin takes back
           the toggle button's own padding, so the rule sits as far from its

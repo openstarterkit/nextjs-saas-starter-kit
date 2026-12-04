@@ -33,7 +33,9 @@ export async function GetStartedChecklist({
         <div className="flex items-start justify-between gap-4">
           <div>
             <CardTitle className="text-base">{t("checklistTitle")}</CardTitle>
-            <CardDescription>
+            {/* Darker than the muted grey, which on the blue tint came to
+                4.36:1 (axe, AA wants 4.5); the danger zone does the same. */}
+            <CardDescription className="text-foreground/75">
               {t("checklistProgress", { done: doneCount, total: items.length })}
             </CardDescription>
           </div>
@@ -55,7 +57,7 @@ export async function GetStartedChecklist({
           item.done ? (
             <div
               key={item.label}
-              className="flex items-center gap-3 rounded-md px-2 py-2 text-sm text-muted-foreground"
+              className="flex items-center gap-3 rounded-md px-2 py-2 text-sm text-foreground/75"
             >
               <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Check className="h-3 w-3" strokeWidth={3} />

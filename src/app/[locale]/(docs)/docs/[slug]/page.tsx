@@ -7,7 +7,7 @@ import ReactMarkdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { rehypeShikiPlugin } from "@/lib/shiki"
 import { CodeBlock } from "@/components/blog/code-block"
-import { Languages } from "lucide-react"
+import { ChevronRight, Languages } from "lucide-react"
 import { getDocs, getDoc, getDocContent, translatedLocales } from "@/lib/docs"
 import { extractToc, slugify, nodeText } from "@/lib/toc"
 import { OnThisPage } from "@/components/docs/on-this-page"
@@ -18,6 +18,7 @@ import { localeAlternates } from "@/i18n/alternates"
 import { languageName } from "@/i18n/language-name"
 import { siteConfig } from "@/config/site"
 import { pageMetadata } from "@/lib/metadata"
+import { remarkCollapsible } from "@/lib/remark-collapsible"
 
 // Flatten a heading's React children to plain text, so its anchor id matches
 // the slug the "On this page" outline links to.
@@ -97,7 +98,7 @@ export default async function DocPage({
           </div>
         )}
         <ReactMarkdown
-          remarkPlugins={[remarkGfm]}
+          remarkPlugins={[remarkGfm, remarkCollapsible]}
           rehypePlugins={[rehypeShikiPlugin]}
           components={{
             pre: CodeBlock,
@@ -110,6 +111,22 @@ export default async function DocPage({
               <div className="overflow-x-auto">
                 <table>{children}</table>
               </div>
+            ),
+            // The lists remarkCollapsible folds, such as the files that may
+            // conflict in each version of the upgrading guide: closed, one
+            // quiet line with a chevron, opened with a click and no
+            // JavaScript. Kept low-key on purpose (CEO, 3 Dec): it is a detail
+            // for whoever edited those files, not part of the version's story.
+            details: ({ children }) => (
+              <details className="group my-4 [&>ul]:my-2 [&>ul]:border-l [&>ul]:border-border [&>ul]:pl-6">
+                {children}
+              </details>
+            ),
+            summary: ({ children }) => (
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden [&_strong]:font-medium [&_strong]:text-inherit">
+                <ChevronRight aria-hidden className="h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-90" />
+                <span>{children}</span>
+              </summary>
             ),
             h2: ({ children }) => (
               <h2 id={slugify(nodeText(children))} className="scroll-mt-10">

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="./ROADMAP.md"><img alt="Version" src="https://img.shields.io/badge/version-2.7.0-6366f1.svg" /></a>
+  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.7.1-6366f1.svg" /></a>
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
   <a href="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" />
@@ -27,7 +27,7 @@
 </p>
 
 <p align="center">
-  <a href="https://vercel.com/new/clone?repository-url=https://github.com/openstarterkit/nextjs-saas-starter-kit&env=DATABASE_URL,AUTH_SECRET,GOOGLE_CLIENT_ID,GOOGLE_CLIENT_SECRET,GITHUB_CLIENT_ID,GITHUB_CLIENT_SECRET,STRIPE_SECRET_KEY,STRIPE_WEBHOOK_SECRET,NEXT_PUBLIC_APP_URL&envDescription=Required%20environment%20variables%20for%20OpenStarterKit&envLink=https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/.env.example&project-name=nextjs-saas-starter-kit&repository-name=nextjs-saas-starter-kit">
+  <a href="https://vercel.com/new/clone?repository-url=https://github.com/openstarterkit/nextjs-saas-starter-kit&env=DATABASE_URL,AUTH_SECRET,NEXT_PUBLIC_APP_URL&envDescription=The%20three%20values%20OpenStarterKit%20needs%20to%20start.%20Sign-in%20providers%2C%20Stripe%20and%20email%20can%20be%20added%20later&envLink=https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/.env.example&project-name=nextjs-saas-starter-kit&repository-name=nextjs-saas-starter-kit">
     <img alt="Deploy with Vercel" src="https://vercel.com/button" />
   </a>
 </p>
@@ -76,7 +76,7 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 | 🌍 | **i18n** | next-intl with a prefix only for non-default locales, per-key fallback to English, `hreflang`, and bilingual Markdown docs with a staleness check |
 | 📨 | **Waitlist & contact** | Double opt-in newsletter waitlist (admin export, Resend sync) and a spam-protected contact form |
 | 🤖 | **AI-ready** | Ships agent instructions for Claude Code, Cursor and Copilot (`AGENTS.md`) so your assistant is productive on day one |
-| ✅ | **CI + security** | GitHub Actions pipeline (lint, tests, build), security headers, per-endpoint rate limiting (in-memory by default, two optional env vars move it to a shared store), an axe-core accessibility audit against WCAG 2.1 AA across the app, Dependabot with grouped updates |
+| ✅ | **CI + security** | GitHub Actions pipeline (lint, tests, build), security headers, per-endpoint rate limiting, password sign-in included (in-memory by default, two optional env vars move it to a shared store), an axe-core accessibility audit against WCAG 2.1 AA across the app, Dependabot with grouped updates |
 
 ---
 
@@ -96,7 +96,7 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 - **Validation**: [Zod](https://zod.dev) on forms, Server Actions and the environment schema, with the same definitions shared by client and server.
 - **Content**: the blog and docs are Markdown files with frontmatter, rendered through [MDX](https://mdxjs.com) with GitHub Flavored Markdown, so publishing a post means adding a file to the repository.
 - **Analytics**: [Vercel Analytics](https://vercel.com/analytics), mounted in the root layout and active on Vercel deployments. Delete the component if you would rather collect nothing.
-- **Tests**: [Vitest](https://vitest.dev) on the pure logic, the health endpoint and the Stripe webhook, and [Playwright](https://playwright.dev) end to end on signup and checkout.
+- **Tests**: [Vitest](https://vitest.dev) on the pure logic, the health endpoint and the Stripe webhook, and [Playwright](https://playwright.dev) end to end on signup, sign-in, checkout, two-factor and accessibility.
 - **CI**: [GitHub Actions](https://github.com/features/actions) running lint, tests, build and `npm audit` on every push, so a broken or vulnerable commit fails before it reaches you.
 
 ### Routes
@@ -263,28 +263,41 @@ No real emails, no real payments (use Stripe test keys), nothing to GDPR-worry a
 ```
 src/
 ├── app/
-│   ├── (public)/          # Landing pages (no auth required)
+│   ├── [locale]/
+│   │   ├── (public)/      # Landing, pricing, blog, changelog, legal (no auth required)
+│   │   └── (docs)/        # The docs, rendered from docs/*.md
 │   ├── (auth)/            # Login, signup, magic link, password reset & second factor
 │   ├── (dashboard)/       # Protected user area
 │   ├── (admin)/           # Admin panel (ADMIN role)
-│   └── api/               # API routes (auth, checkout, billing, webhooks)
+│   ├── actions/           # Server actions: account, admin, auth, contact, onboarding,
+│   │                      #   profile, projects, sessions, two-factor
+│   ├── api/               # API routes (auth, checkout, billing, webhooks, newsletter, admin, health, cron)
+│   └── og/                # Share images served at their own address
 ├── components/
 │   ├── ui/                # Design system (Button, Card, Badge, Input, Table)
 │   ├── landing/           # Landing page sections
 │   ├── billing/           # Stripe billing components
 │   ├── dashboard/         # Dashboard-specific components
 │   ├── settings/          # Two-factor card, active sessions, sign-in methods
+│   ├── docs/ · blog/      # Docs and blog components
 │   └── admin/             # Admin components
+├── i18n/                  # Locales and routing (next-intl)
+├── locales/               # Message files (en.json, it.json)
 ├── lib/
 │   ├── prisma.ts          # Prisma client (Prisma 7 + adapter)
 │   ├── stripe.ts          # Stripe client (lazy proxy)
 │   ├── email.ts           # Resend email helpers
+│   ├── rate-limit.ts      # Rate limiter, in memory or shared
+│   ├── env.ts             # Environment check at boot
 │   └── utils.ts           # cn() utility
-├── app/actions/           # Server actions (profile, admin)
-└── auth.ts                # Better Auth configuration
+├── auth.ts                # Better Auth configuration
+└── proxy.ts               # Route guards and locale handling
 prisma/
-├── schema.prisma          # User, Account, Session, TwoFactor, Plan, Subscription
-└── seed.ts                # Seeds example plans (replace with your own)
+├── schema.prisma          # User, Account, Session, TwoFactor, Verification, Plan,
+│                          #   Subscription, Purchase, Project, NewsletterSubscriber
+├── migrations/
+├── seed.ts                # Seeds example plans (replace with your own)
+└── seed-demo.ts           # Sample data for a public demo
 ```
 
 ---
@@ -311,6 +324,7 @@ Playwright on the flows that cost something when they break:
 - **Signing up and signing in**: account created, session issued, dashboard reached, duplicate email refused.
 - **Starting a checkout**: billing page reachable, anonymous requests bounced, handoff to Stripe returns a real Stripe URL.
 - **The whole two-factor chain**: enable it, sign out, sign back in with a code, then with a backup code. The test computes the TOTP itself, so it runs with nobody in front of it.
+- **The dashboard's navigation at three widths**: the full-screen menu on a phone, the sidebar with its icons only from 640px, open from 700px.
 - **Accessibility**: axe-core against WCAG 2.1 AA on the public pages, an error state and the signed-in pages, each measured at its full height so contrast below the first screen is judged too, failing on serious and critical findings.
 
 Deliberately not part of `npm test` or CI: these need a database and a browser binary, and a clone should not have to install either to run the unit suite. Chromium only, because three engines mean three downloads and three times the flakes.
@@ -342,7 +356,7 @@ Your environment is validated at boot (`src/instrumentation.ts`): a configuratio
 
 ```bash
 npm run smoke -- https://your-app.com
-npm run smoke -- https://your-app.com --expect-version 2.7.0
+npm run smoke -- https://your-app.com --expect-version 2.7.1
 ```
 
 Checks a running deployment from the outside: `/api/health` (including whether the database has every migration the build ships), home, blog index, feed, a real post, the SEO surfaces, and two routing guards (an unknown path is a 404, `/dashboard` redirects to sign in). With `--expect-version` it also compares the version the site reports with the one you are releasing, which is how you catch a deploy that succeeded while still serving the previous build.
@@ -392,9 +406,9 @@ Totally optional: ☕ [buy us a coffee](https://buymeacoffee.com/openstarterkit)
 
 ## 🗺️ Roadmap & changelog
 
-OpenStarterKit ships continuously and stays free: pull `main` for updates. A paid **Pro** tier (teams & scale) is coming later.
+OpenStarterKit ships continuously and stays free: pull `main` for updates. **Pro** and **Pro Studio** add teams, roles and team billing on top, one-time: [openstarterkit.dev/pro](https://openstarterkit.dev/pro).
 
-- 📍 [ROADMAP.md](./ROADMAP.md): what's next
+- 📍 [ROADMAP.md](./ROADMAP.md): where it's heading
 - 📝 [CHANGELOG.md](./CHANGELOG.md): what shipped
 
 Every release is tagged, so **Watch → Custom → Releases** on the repository tells you when one lands without subscribing to every commit and issue.

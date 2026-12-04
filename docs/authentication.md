@@ -84,7 +84,7 @@ Three of those rows are decisions rather than defaults, and each is worth a sent
 
 **Password reset is not the same hole**, and it is worth knowing why: after a reset you still sign in through email and password, which still asks for the code.
 
-**OAuth is not asked for a TOTP on top**, because a second factor on Google's side is Google's job and it does it better. But the automatic half of account linking is refused for these accounts. See below.
+**Whoever signs in with Google or GitHub is not asked for a second factor**, because a second factor on the provider's side is the provider's job and it does it better. But the automatic half of account linking is refused for these accounts. See below.
 
 **Dev and demo sign-ins** open a session without verifying anything, so a check there would be guarding a door with no lock. What keeps them safe is what always did: dev is refused outside development, demo only exists when `DEMO_MODE` is on. On top of that the demo account cannot turn 2FA on at all, because the nightly reset would strand the next visitor with a factor nobody holds.
 

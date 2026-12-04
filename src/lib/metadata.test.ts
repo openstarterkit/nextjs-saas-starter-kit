@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest"
 
 import { siteConfig } from "@/config/site"
-import { pageMetadata } from "./metadata"
+import { pageMetadata, versioned } from "./metadata"
 
 describe("pageMetadata", () => {
   it("carries the title and description it was given", () => {
@@ -68,7 +68,12 @@ describe("pageMetadata", () => {
   it("names the generated image in both social blocks", () => {
     const out = pageMetadata({ title: "Pricing" })
 
-    expect(out.openGraph).toHaveProperty("images", ["/opengraph-image"])
-    expect(out.twitter).toHaveProperty("images", ["/opengraph-image"])
+    const image = `/opengraph-image?v=${siteConfig.version}`
+    expect(out.openGraph).toHaveProperty("images", [image])
+    expect(out.twitter).toHaveProperty("images", [image])
+  })
+
+  it("puts the version on a share image's address, so a release is fetched again", () => {
+    expect(versioned("/og/pro")).toBe(`/og/pro?v=${siteConfig.version}`)
   })
 })

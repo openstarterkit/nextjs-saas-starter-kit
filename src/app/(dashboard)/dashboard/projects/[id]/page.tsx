@@ -4,9 +4,8 @@ import { getFormatter, getTranslations } from "next-intl/server"
 import { prisma } from "@/lib/prisma"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { BreadcrumbName } from "@/components/dashboard/breadcrumb-name"
-import { Button } from "@/components/ui/button"
 import { ProjectEditForm } from "@/components/dashboard/project-edit-form"
-import { deleteProject } from "@/app/actions/projects"
+import { DeleteProject } from "@/components/dashboard/delete-project"
 
 export default async function ProjectDetailPage({
   params,
@@ -71,12 +70,7 @@ export default async function ProjectDetailPage({
           <CardDescription className="text-foreground/75">{t("dangerDescription")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <form action={deleteProject}>
-            <input type="hidden" name="id" value={project.id} />
-            <Button type="submit" variant="destructive" size="sm">
-              {t("delete")}
-            </Button>
-          </form>
+          <DeleteProject id={project.id} name={project.name} />
         </CardContent>
       </Card>
     </div>

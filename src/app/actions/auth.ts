@@ -40,6 +40,22 @@ export async function signInWithPassword(formData: FormData) {
   // capital letter.
   const email = String(formData.get("email") ?? "").trim().toLowerCase()
   const password = String(formData.get("password") ?? "")
+
+  // Better Auth's own limiter runs in its HTTP router (onRequest), and
+  // auth.api.signInEmail called from here never passes through it: until 2.7.1
+  // this form had no limit at all, while the docs said it had one. Two
+  // counters, because they stop different things. Per address, five tries in
+  // fifteen minutes stop a guessing run on one account; per IP, twenty stop
+  // one machine walking a list of addresses, which the per-address counter
+  // never sees. A typo or two from a real person stays well inside both.
+  // Checked before the password, so a refused attempt costs no bcrypt.
+  if (
+    !(await checkRateLimit(await rateLimitKeyFromIp("signin-ip"), 20)) ||
+    !(await checkRateLimit(`signin:${email}`, 5))
+  ) {
+    redirect("/login?error=rate")
+  }
+
   // Set inside the try, acted on outside it, because redirect() throws.
   let needsSecondFactor = false
   try {

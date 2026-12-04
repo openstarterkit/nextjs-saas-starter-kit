@@ -67,7 +67,9 @@ export function FooterSignup({ disabled = false }: { disabled?: boolean }) {
             aria-label={tw("emailLabel")}
             className="h-9 min-w-0 flex-1 text-sm"
           />
-          <Button type="submit" size="sm" disabled={disabled || state === "sending"} className="h-9 shrink-0">
+          {/* Outline, not the brand blue: the footer is a quiet place, and a solid
+              button there competed with the calls to action above it (CEO, 3 Dec). */}
+          <Button type="submit" size="sm" variant="outline" disabled={disabled || state === "sending"} className="h-9 shrink-0">
             {state === "sending" ? tw("sending") : t("cta")}
           </Button>
         </form>

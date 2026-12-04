@@ -16,8 +16,11 @@ const DropdownMenuContent = React.forwardRef<
     <DropdownMenuPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
+      // Never taller than the room the menu has: past it, it scrolls. Without
+      // the cap a long menu on a short phone was cut off at the bottom of the
+      // screen, with its last items (Log out) out of reach.
       className={cn(
-        "z-50 min-w-[10rem] space-y-1 overflow-hidden rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-soft-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:space-y-0 sm:p-1",
+        "z-50 max-h-(--radix-dropdown-menu-content-available-height) min-w-[10rem] space-y-1 overflow-y-auto overscroll-contain rounded-xl border border-border bg-popover p-1.5 text-popover-foreground shadow-soft-lg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 sm:space-y-0 sm:p-1",
         className
       )}
       {...props}

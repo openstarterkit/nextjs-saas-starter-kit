@@ -11,7 +11,9 @@ const STORAGE_KEY = "sidebar-collapsed"
  * Collapses the desktop sidebar to icons only. State lives as a class on
  * <html> (styled via the `sidebar-collapsed:` variant in globals.css) and
  * persists in localStorage; the root layout restores it before first paint
- * (see `sidebarInit`). Hidden on mobile, where MobileNav takes over.
+ * (see `sidebarInit`). Shown from 700px: from 640 to 700 the sidebar has room
+ * for its icons only and stays collapsed (globals.css), and below 640 the
+ * full-screen menu takes over (MobileSidebar).
  */
 export function SidebarCollapseToggle() {
   const t = useTranslations("dashboard.sidebar")
@@ -36,7 +38,7 @@ export function SidebarCollapseToggle() {
       aria-label={label}
       title={label}
       onClick={toggle}
-      className="hidden h-9 w-9 items-center justify-center rounded-[var(--radius)] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground md:flex"
+      className="hidden h-9 w-9 items-center justify-center rounded-[var(--radius)] text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground min-[700px]:flex"
     >
       {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
     </button>

@@ -37,67 +37,156 @@ npx prisma migrate deploy
 
 Conflicts land where you edited the same lines the release did. That is the honest cost of owning the code, and it is smaller than it sounds if your own work lives where the kit expects it: your routes under `src/app`, your components in their own folders, your copy in `src/locales`. The files most likely to conflict are the ones everybody edits, starting with `src/config/site.ts`, the message files and `prisma/schema.prisma`.
 
+Each version below lists the files where a merge may conflict, one per line: look for yours and skip the rest. A file you never edited takes the new version on its own.
+
 Read the [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md) before a MAJOR. It says what moved.
+
+## 2.7.1: the sidebar on a phone, and a confirmation before what cannot be undone
+
+A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
+
+**Where a merge may conflict, if you changed these files**
+
+- `src/components/dashboard/mobile-nav.tsx` (entries you added to the phone's menu): it is removed. Below 640px the full-screen menu shows the sidebar itself, so add your entries to `sidebar-nav.tsx` only, and delete the file in the merge.
+- `src/app/(dashboard)/layout.tsx` and `src/app/(admin)/layout.tsx` (the header and the sidebar): the phone's menu is `MobileSidebar`, with the account row at its foot; the avatar top right is gone, and the breakpoint is `sm` instead of `md`.
+- `src/app/globals.css` (the `sidebar-collapsed` variant): it also applies from 640 to 700px wide.
+- `src/components/dashboard/sidebar-nav.tsx`, `sidebar-collapse-toggle.tsx` and `header-breadcrumbs.tsx` (the sidebar and the header): the collapse switch shows from 700px, the breadcrumbs from 640px.
+- `src/components/ui/dropdown-menu.tsx` (the look of the menus): a maximum height, past which the menu scrolls.
+- `src/app/actions/auth.ts` (password sign-in): a rate limit before the password check.
+- `src/app/(dashboard)/dashboard/projects/[id]/page.tsx` (the project page): Delete opens a confirmation, `src/components/dashboard/delete-project.tsx`.
+- `src/components/admin/promote-user-button.tsx` and `src/app/(admin)/admin/users/page.tsx` (making an admin): a confirmation that names the address.
+- `src/app/(dashboard)/dashboard/page.tsx`, `src/components/dashboard/get-started-checklist.tsx`, `src/components/blog/blog-index.tsx` and the contact page (colours and links): darker text on the dashboard's cards, underlined links.
+- `src/lib/metadata.ts` and the blog post page (share images): their address carries the version.
+- `src/app/[locale]/(docs)/docs/[slug]/page.tsx` (the docs page): one more Markdown plugin, `src/lib/remark-collapsible.ts`.
+- `src/components/landing/footer-signup.tsx` and `hero.tsx` (the landing page): the footer's Join button is an outline, and the hero's first button points down.
+- `src/locales/en.json` (your texts): new keys for the two confirmations and for the phone's menu; keep yours and add them.
+- `.github/workflows/ci.yml` (your CI): the actions are pinned to a commit.
 
 ## 2.7.0: a new OpenStarterKit mark, and a link to your community
 
 A MINOR: `git pull`, `npm install`. Nothing to migrate. `NEXT_PUBLIC_DISCORD_URL` is optional: leave it unset and nothing changes.
 
-**Where a merge may conflict.** `src/components/powered-by.tsx`, if you restyled the *Built with* badge: its mark is now `MarkGlyph` from `src/components/logo.tsx`. `src/components/docs/star-on-github.tsx`, if you changed the button at the end of the docs: it is now a plain outline. The two docs layouts, if you changed the help line at the bottom: it moved into `src/components/docs/docs-help.tsx`. Your logo in `src/components/logo.tsx` and `src/app/icon.tsx` is untouched unless you edited the same lines, where the kit's own mark is drawn.
+**Where a merge may conflict, if you changed these files**
+
+- `src/components/powered-by.tsx` (the *Built with* badge): its mark is now `MarkGlyph` from `src/components/logo.tsx`.
+- `src/components/docs/star-on-github.tsx` (the button at the end of the docs): it is now a plain outline.
+- The two docs layouts (the help line at the bottom): it moved into `src/components/docs/docs-help.tsx`.
+- `src/components/logo.tsx` and `src/app/icon.tsx` (your logo): untouched, unless you edited the same lines where the kit's own mark is drawn.
 
 ## 2.6.1: no hreflang to untranslated pages, share images without a redirect
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
 
-**Where a merge may conflict.** `src/i18n/routing.ts`, if you changed the routing: one new option, `alternateLinks: false`. `src/proxy.ts`, if you changed the unlocalized paths: `/og` joins the list. `src/app/[locale]/(public)/blog/[slug]/page.tsx`, if you changed the post's metadata: Open Graph and Twitter now name their image. The post image moved from `src/app/[locale]/(public)/blog/[slug]/opengraph-image.tsx` to `src/app/og/blog/[slug]/route.tsx`: if you restyled it, carry your changes over. An `opengraph-image` of your own inside `src/app/[locale]/` gets the same `/en/` address with a redirect; move it the same way if you want it served directly.
+**Where a merge may conflict, if you changed these files**
+
+- `src/i18n/routing.ts` (the routing): one new option, `alternateLinks: false`.
+- `src/proxy.ts` (the unlocalized paths): `/og` joins the list.
+- `src/app/[locale]/(public)/blog/[slug]/page.tsx` (the post's metadata): Open Graph and Twitter now name their image.
+- `src/app/[locale]/(public)/blog/[slug]/opengraph-image.tsx` (the post image, if you restyled it): it moved to `src/app/og/blog/[slug]/route.tsx`; carry your changes over.
+- An `opengraph-image` of your own inside `src/app/[locale]/`: it gets the same `/en/` address with a redirect; move it the same way if you want it served directly.
 
 ## 2.6.0: a cookie consent banner you can switch on, and a GitLab mirror
 
 A MINOR: `git pull`, `npm install`. Nothing to migrate. Both new variables are optional: leave `NEXT_PUBLIC_COOKIE_CONSENT` and `NEXT_PUBLIC_GITLAB_URL` unset and nothing changes.
 
-**Where a merge may conflict.** `src/app/layout.tsx`, if you changed the root layout: the banner sits inside the intl provider. `src/components/landing/footer.tsx`, if you changed the footer: *Cookie settings* joins the legal links. `src/components/landing/hero.tsx`, `navbar.tsx` and `mobile-menu.tsx`, if you changed the demo links: they spread `newTab()` from `src/lib/new-tab.ts`. `src/components/landing/pricing.tsx` and `src/config/site.ts`, if you changed the Free plan or the links: the GitLab button and `links.gitlab`. `src/app/[locale]/(public)/cookies/page.tsx`, if you rewrote the cookie policy: section 3 follows the switch. `src/locales/en.json`: new `consent` keys, `footer.cookieSettings` and `getOnGitlab`. `package.json` and `package-lock.json`: a `minimatch` override and minor updates; keep your changes, take the new lines, then run `npm install`.
+**Where a merge may conflict, if you changed these files**
+
+- `src/app/layout.tsx` (the root layout): the banner sits inside the intl provider.
+- `src/components/landing/footer.tsx` (the footer): *Cookie settings* joins the legal links.
+- `src/components/landing/hero.tsx`, `navbar.tsx` and `mobile-menu.tsx` (the demo links): they spread `newTab()` from `src/lib/new-tab.ts`.
+- `src/components/landing/pricing.tsx` and `src/config/site.ts` (the Free plan or the links): the GitLab button and `links.gitlab`.
+- `src/app/[locale]/(public)/cookies/page.tsx` (the cookie policy): section 3 follows the switch.
+- `src/locales/en.json`: new `consent` keys, `footer.cookieSettings` and `getOnGitlab`.
+- `package.json` and `package-lock.json`: a `minimatch` override and minor updates. Keep your changes, take the new lines, then run `npm install`.
 
 ## 2.5.3: Better Auth 1.7.18, and the kit's own rules enforced wherever a request arrives
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate. If you enable a delayed payment method in Stripe, add `checkout.session.async_payment_succeeded` and `checkout.session.async_payment_failed` to your webhook endpoint, see [Billing](./billing.md).
 
-**Where a merge may conflict.** `src/auth.ts`, if you changed the auth config: `sendMagicLink` gained two checks, and there are new `hooks` and `databaseHooks.session` and `databaseHooks.user.update` blocks. `src/lib/email.ts`, if you changed the templates: the four `{ name: ... }` interpolations now go through `escapeHtml`. `src/app/actions/profile.ts` and the sign-up schema in `src/app/actions/auth.ts`, if you changed the name rules: both refuse a web address now, with the rule in `src/lib/display-name.ts`. `src/app/api/webhooks/stripe/route.ts`, if you changed the webhook: two new events, and a paid check at the top of the one-time branch. `src/app/api/newsletter/route.ts` and `src/app/api/admin/newsletter-export/route.ts`, if you changed the newsletter: the `source` pattern and the cell helper in `src/lib/csv.ts`. `package.json` and `package-lock.json`, for Better Auth and Next.js: keep your changes, take the new versions, then run `npm install`. If your own forms send a newsletter `source` with capitals or spaces, it is now stored as the default: use lowercase letters, digits, `:`, `_` and `-`.
+**Where a merge may conflict, if you changed these files**
+
+- `src/auth.ts` (the auth config): `sendMagicLink` gained two checks, and there are new `hooks`, `databaseHooks.session` and `databaseHooks.user.update` blocks.
+- `src/lib/email.ts` (the templates): the four `{ name: ... }` interpolations now go through `escapeHtml`.
+- `src/app/actions/profile.ts` and the sign-up schema in `src/app/actions/auth.ts` (the name rules): both refuse a web address now, with the rule in `src/lib/display-name.ts`.
+- `src/app/api/webhooks/stripe/route.ts` (the webhook): two new events, and a paid check at the top of the one-time branch.
+- `src/app/api/newsletter/route.ts` and `src/app/api/admin/newsletter-export/route.ts` (the newsletter): the `source` pattern and the cell helper in `src/lib/csv.ts`.
+- `package.json` and `package-lock.json` (Better Auth and Next.js): keep your changes, take the new versions, then run `npm install`.
+
+If your own forms send a newsletter `source` with capitals or spaces, it is now stored as the default: use lowercase letters, digits, `:`, `_` and `-`.
 
 ## 2.5.2: a public demo no longer shows its visitors each other's IP address
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure. Only deployments with `DEMO_MODE` on behave differently.
 
-**Where a merge may conflict.** `src/components/settings/active-sessions.tsx`, if you changed the session card: the demo branch sits around the list and the two forms. `src/app/(auth)/login/page.tsx`, if you changed the demo's buttons: one line follows them. Keep your changes and take the demo parts.
+**Where a merge may conflict, if you changed these files**
+
+- `src/components/settings/active-sessions.tsx` (the session card): the demo branch sits around the list and the two forms.
+- `src/app/(auth)/login/page.tsx` (the demo's buttons): one line follows them.
+
+Keep your changes and take the demo parts.
 
 ## 2.5.1: the seed scripts work again
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
 
-**Where a merge may conflict.** `package.json`, if you changed its scripts or dependencies: `db:seed` and `db:seed:demo` now start with `node --env-file-if-exists=.env --env-file-if-exists=.env.local -r ts-node/register`, and `dotenv-cli` is no longer a dependency. Keep your changes, take these two lines, then run `npm install`. If a script of your own calls `dotenv -e`, it stopped working with 2.3.3 for the same reason: give it the same start.
+**Where a merge may conflict, if you changed these files**
+
+- `package.json` (its scripts or dependencies): `db:seed` and `db:seed:demo` now start with `node --env-file-if-exists=.env --env-file-if-exists=.env.local -r ts-node/register`, and `dotenv-cli` is no longer a dependency. Keep your changes, take these two lines, then run `npm install`.
+
+If a script of your own calls `dotenv -e`, it stopped working with 2.3.3 for the same reason: give it the same start.
 
 ## 2.5.0: the admin's users and waitlist on pages of their own, the account menu at the foot of the sidebar
 
 A MINOR: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
 
-**Where a merge may conflict.** `src/components/dashboard/user-menu.tsx`, if you changed the account menu: the `inHeader` variant of 2.4.0 is gone, the trigger is the avatar and the name, and the menu opens upwards with the email and the plan at its top, and *Upgrade plan* on the free tier. The dashboard and admin layouts, `src/app/(dashboard)/layout.tsx` and `src/app/(admin)/layout.tsx`, if you changed the header or the sidebar: the menu moved from the header to the foot of the sidebar, and on a phone it stays top right. `src/components/landing/navbar.tsx`, if you changed the public navbar: a signed-in visitor gets the account menu next to the Dashboard button. `src/components/theme-toggle.tsx`, if you restyled the theme switch: it now shares its choice with the one in the menu. `src/components/navigation-overlay.tsx` and `src/app/globals.css`, if you restyled the page loader or added keyframes: the progress bar and two animations are new, at the end of the keyframes. `src/app/[locale]/(public)/changelog/page.tsx`, if you changed the changelog page. `src/lib/email.ts` and `src/app/api/newsletter/route.ts`, if you changed the newsletter signup. `package.json`, for the override: keep yours, add it, then run `npm install`. `src/app/(admin)/admin/page.tsx`, if you changed the admin overview: the users table moved to the new `src/app/(admin)/admin/users/page.tsx`, and its avatar and date helpers to `src/components/admin/user-parts.tsx`; move your changes to the table with it. The waitlist table moved the same way, to `src/app/(admin)/admin/waitlist/page.tsx`. `src/components/dashboard/sidebar-nav.tsx` and `mobile-nav.tsx`, if you added entries: the admin has Users and Waitlist, and the Overview has the shield. `src/components/settings/route-modal.tsx`, `settings-view.tsx` and `active-sessions.tsx`, if you changed Settings: the modal has a fixed title bar and the sessions show five. `src/components/ui/pagination.tsx`, if you restyled the blog's pagination: it now folds the middle pages past seven. `GEMINI.md` is new and cannot conflict.
+**Where a merge may conflict, if you changed these files**
+
+- `src/components/dashboard/user-menu.tsx` (the account menu): the `inHeader` variant of 2.4.0 is gone, the trigger is the avatar and the name, and the menu opens upwards with the email and the plan at its top, and *Upgrade plan* on the free tier.
+- `src/app/(dashboard)/layout.tsx` and `src/app/(admin)/layout.tsx` (the header or the sidebar): the menu moved from the header to the foot of the sidebar, and on a phone it stays top right.
+- `src/components/landing/navbar.tsx` (the public navbar): a signed-in visitor gets the account menu next to the Dashboard button.
+- `src/components/theme-toggle.tsx` (the theme switch): it now shares its choice with the one in the menu.
+- `src/components/navigation-overlay.tsx` and `src/app/globals.css` (the page loader, or keyframes you added): the progress bar and two animations are new, at the end of the keyframes.
+- `src/app/[locale]/(public)/changelog/page.tsx` (the changelog page).
+- `src/lib/email.ts` and `src/app/api/newsletter/route.ts` (the newsletter signup).
+- `package.json` (the override): keep yours, add it, then run `npm install`.
+- `src/app/(admin)/admin/page.tsx` (the admin overview): the users table moved to the new `src/app/(admin)/admin/users/page.tsx`, and its avatar and date helpers to `src/components/admin/user-parts.tsx`; move your changes to the table with it. The waitlist table moved the same way, to `src/app/(admin)/admin/waitlist/page.tsx`.
+- `src/components/dashboard/sidebar-nav.tsx` and `mobile-nav.tsx` (entries you added): the admin has Users and Waitlist, and the Overview has the shield.
+- `src/components/settings/route-modal.tsx`, `settings-view.tsx` and `active-sessions.tsx` (Settings): the modal has a fixed title bar and the sessions show five.
+- `src/components/ui/pagination.tsx` (the blog's pagination): it now folds the middle pages past seven.
+
+`GEMINI.md` is new and cannot conflict.
 
 ## 2.4.0: breadcrumbs in the header, the account menu top right
 
 A MINOR: `git pull`, `npm install`. Nothing to migrate. `NEXT_PUBLIC_SHOW_FOOTER_WORDMARK` is new and optional: set it to `"true"` to show your product's name under the footer, leave it empty and your pages look as before.
 
-**Where a merge may conflict.** The dashboard and admin layouts, `src/app/(dashboard)/layout.tsx` and `src/app/(admin)/layout.tsx`, if you changed the header or the sidebar: the header now holds the breadcrumbs on the left and the account menu on the right, and the sidebar ends at the navigation. Keep your additions, take the new structure. If you added pages with a segment of their own, give it a label in `labels` there, or its crumb stays out. `src/components/dashboard/sidebar-nav.tsx` and `mobile-nav.tsx`, if you added entries: the Admin Panel moved out of the list to the bottom, next to a Developer docs link turned on by `showDevDocsLink`. `src/components/dashboard/user-menu.tsx` has a new `inHeader` variant. `src/components/landing/footer.tsx` changed in two places, the Pricing link and the wordmark at the end, if you edited your footer. `src/app/(auth)/login/page.tsx` and `src/auth.ts`, if you added a sign-in provider: the providers now come from `src/lib/oauth-providers.ts`, so add yours there and it shows only once its keys are set.
+**Where a merge may conflict, if you changed these files**
+
+- `src/app/(dashboard)/layout.tsx` and `src/app/(admin)/layout.tsx` (the header or the sidebar): the header now holds the breadcrumbs on the left and the account menu on the right, and the sidebar ends at the navigation. Keep your additions, take the new structure. If you added pages with a segment of their own, give it a label in `labels` there, or its crumb stays out.
+- `src/components/dashboard/sidebar-nav.tsx` and `mobile-nav.tsx` (entries you added): the Admin Panel moved out of the list to the bottom, next to a Developer docs link turned on by `showDevDocsLink`.
+- `src/components/dashboard/user-menu.tsx`: a new `inHeader` variant.
+- `src/components/landing/footer.tsx` (your footer): two places changed, the Pricing link and the wordmark at the end.
+- `src/app/(auth)/login/page.tsx` and `src/auth.ts` (a sign-in provider you added): the providers now come from `src/lib/oauth-providers.ts`, so add yours there and it shows only once its keys are set.
 
 ## 2.3.7: Next.js 16.4.2 for the October 14 security advisories
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure. **Take it now** if your app has a Server Action, as the kit does: Next.js 16.4.1 fixed a denial of service that reaches every App Router app with one, and 16.4.2 carries that fix.
 
-**Where a merge may conflict.** Only `package.json` and `package-lock.json`, if you changed dependencies yourself: keep yours, take the new versions, then run `npm install`. `src/components/navigation-overlay.tsx` changed a few lines, if you restyled the page loader.
+**Where a merge may conflict, if you changed these files**
+
+- `package.json` and `package-lock.json` (dependencies you changed): keep yours, take the new versions, then run `npm install`.
+- `src/components/navigation-overlay.tsx` (the page loader): a few lines changed.
 
 ## 2.3.6: the proxy reads the session only where it is used
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
 
-**Where a merge may conflict.** In `src/proxy.ts` the route lists are computed first and `getSession` runs only when one of them matches: if you added prefixes to `PROTECTED_ROUTES`, `ADMIN_ROUTES` or `AUTH_ROUTES`, keep them, and keep any private area of yours in `PROTECTED_ROUTES`. The matcher at the bottom now skips `.mp4` and `.webm` as well. In `src/components/landing/navbar.tsx`, `nav-links.tsx` and `mobile-menu.tsx` the breakpoint went from `md` to `xl`: keep your links, take the new classes. In `src/lib/email.ts`, `syncNewsletterContact` updates before it creates and `isNewsletterContactUnsubscribed` is new; `src/app/api/newsletter/route.ts` has one more branch.
+**Where a merge may conflict, if you changed these files**
+
+- `src/proxy.ts` (the route lists): they are computed first, and `getSession` runs only when one of them matches. If you added prefixes to `PROTECTED_ROUTES`, `ADMIN_ROUTES` or `AUTH_ROUTES`, keep them, and keep any private area of yours in `PROTECTED_ROUTES`. The matcher at the bottom now skips `.mp4` and `.webm` as well.
+- `src/components/landing/navbar.tsx`, `nav-links.tsx` and `mobile-menu.tsx` (your links): the breakpoint went from `md` to `xl`. Keep your links, take the new classes.
+- `src/lib/email.ts` (the newsletter): `syncNewsletterContact` updates before it creates, and `isNewsletterContactUnsubscribed` is new.
+- `src/app/api/newsletter/route.ts`: one more branch.
 
 **If you take payments with Stripe**, check the API version of your webhook endpoint in the Stripe dashboard against `apiVersion` in `src/lib/stripe.ts` (`2026-08-26.dahlia`): they should match, see [Deployment](./deployment.md). Then send a test event with `stripe trigger checkout.session.completed`.
 
@@ -107,7 +196,14 @@ A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure. Re
 
 Every email now goes through `sendEmail()` in `src/lib/email-transport.ts`, and every check for "is email set up?" through `emailEnabled()`. To use another provider, rewrite those two functions: [Email](./email.md) has the examples.
 
-**Where a merge may conflict.** If you edited `src/lib/email.ts`, your changes sit next to calls that are now `sendEmail({ kind, to, subject, html })`: keep your content, take the new call. If you edited the sidebar in `src/app/(dashboard)/layout.tsx` or `src/app/(admin)/layout.tsx`, the account menu moved from the bottom to the top. The `loading.tsx` files now render `RouteLoading` from `src/components/navigation-overlay.tsx`; a custom skeleton of yours can stay, but the overlay also shows on links into the dashboard, so you may want to remove the skeleton. `src/components/blog/code-block.tsx` always renders its header now. In `src/components/landing/hero.tsx` and `footer.tsx` keep your copy and take the new markup; in `src/app/globals.css` the `dark` variant, the `:root, .light` selector and a pointer-cursor rule changed, and your own tokens stay as they are.
+**Where a merge may conflict, if you changed these files**
+
+- `src/lib/email.ts`: your changes sit next to calls that are now `sendEmail({ kind, to, subject, html })`. Keep your content, take the new call.
+- `src/app/(dashboard)/layout.tsx` or `src/app/(admin)/layout.tsx` (the sidebar): the account menu moved from the bottom to the top.
+- The `loading.tsx` files: they now render `RouteLoading` from `src/components/navigation-overlay.tsx`. A custom skeleton of yours can stay, but the overlay also shows on links into the dashboard, so you may want to remove the skeleton.
+- `src/components/blog/code-block.tsx`: it always renders its header now.
+- `src/components/landing/hero.tsx` and `footer.tsx`: keep your copy and take the new markup.
+- `src/app/globals.css`: the `dark` variant, the `:root, .light` selector and a pointer-cursor rule changed; your own tokens stay as they are.
 
 The footer gains a one-line signup, off until you set `WAITLIST_ENABLED="true"` (once your real privacy policy is live) and only with an email provider configured. Nothing appears until you turn it on. To remove it for good, delete its line in `src/components/landing/footer.tsx`.
 

@@ -147,9 +147,9 @@
         "upsellCta": "See plans"
       },
       "$kit": {
-        "upsellTitle": "Teams, coming soon",
-        "upsellBody": "Multi-tenancy, roles and team billing are on the way. Tell us what you'd need.",
-        "upsellCta": "Learn more"
+        "upsellTitle": "Teams are in Pro",
+        "upsellBody": "Multi-tenancy, roles and team billing, ready to use. One payment, updates for life.",
+        "upsellCta": "Compare Free and Pro"
       },
       "checklistTitle": "Get started",
       "checklistProgress": "{done} of {total} complete",
@@ -342,7 +342,12 @@
       "updated": "Last updated",
       "dangerTitle": "Danger zone",
       "dangerDescription": "Deleting a project is permanent and cannot be undone.",
-      "delete": "Delete project"
+      "delete": "Delete project",
+      "deleteTitle": "Delete this project?",
+      "deleteDescription": "“{name}” will be deleted for good. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete project",
+      "deleting": "Deleting…"
     },
     "createProject": {
       "created": "Project created",
@@ -398,7 +403,9 @@
       "newTab": "(opens in a new tab)",
       "more": "More",
       "backToDashboard": "Back to Dashboard",
-      "openNavigation": "Open navigation"
+      "openNavigation": "Open navigation",
+      "menu": "Menu",
+      "closeNavigation": "Close menu"
     }
   },
   "admin": {
@@ -444,6 +451,9 @@
     "pending": "Pending",
     "noSubscribers": "No subscribers yet. The signup form lives on the pricing page.",
     "makeAdmin": "Make Admin",
+    "promoteTitle": "Make this user an admin?",
+    "promoteDescription": "{email} will see every account and the waitlist, and will be able to make other admins. This panel has no button to take the role back.",
+    "cancel": "Cancel",
     "rolePromoted": "User promoted to admin. Their session picks it up within a minute.",
     "roleFailed": "Failed to update role"
   },
@@ -567,7 +577,7 @@
       "headlineHead": "Your Next.js SaaS Starter Kit.",
       "headlineAccent": "Production-ready. Free.",
       "subtitle": "Auth, payments, dashboard and admin panel, ready for production and free for life. It is plain Next.js: no compiler, no config layer, nothing new to learn before you can change a line.",
-      "cta": "Start free",
+      "cta": "Start Free",
       "pill": "Open Source & Free · Pro and Pro Studio are out"
     },
     "$product": {
@@ -793,11 +803,27 @@
         },
         {
           "question": "Why {site} instead of other starter kits?",
-          "answer": "{site} uses a best-of-breed stack where every component is independent. No Supabase lock-in, no proprietary auth layer. If a dependency releases a breaking change, you update one package, not the entire stack."
+          "answer": "Because the free version is the complete product, not a demo of the paid one: sign-in, payments, admin and emails, MIT licensed.\n\nIt is also built to tell you when something is wrong. A half-done configuration stops the server at boot instead of failing in production, the database is checked against the code before you deploy, and it ships with unit, end-to-end and accessibility tests.\n\nAnd every piece is independent: no Supabase lock-in, no proprietary auth layer. When a dependency ships a breaking change, you update one package, not the whole stack."
+        },
+        {
+          "question": "Does it work well with an AI coding agent?",
+          "answer": "Yes, it is made for it. AGENTS.md, CLAUDE.md and GEMINI.md at the root tell Cursor, Claude, Codex, Copilot or Gemini how the project is built before they write a line, and the tests fail when a change breaks something, so you find out from the test run and not from your users."
+        },
+        {
+          "question": "How much Next.js and React do I need to know?",
+          "answer": "Enough to read a component. {site} is plain Next.js with the App Router, no custom framework on top, so any Next.js tutorial applies to it. The parts that are hard to get right, such as sign-in, payments and webhooks, are already done and tested: you build your product on top of them."
+        },
+        {
+          "question": "Where can I deploy it?",
+          "answer": "Vercel in one click, with the button in the README. It is a standard Next.js app, so Docker, a VPS or any Node host works too, with no extra configuration. The deployment guide covers both, including database migrations and Stripe webhooks in production."
+        },
+        {
+          "question": "How do updates reach my project?",
+          "answer": "Pull the latest main. Every version has a line in the changelog and a section in the upgrading guide that says what changed and whether you need to do anything, and the version number tells you up front: a patch or a minor asks at most for npm install and an optional variable, only a major asks you to change your code."
         },
         {
           "question": "Is there a JavaScript version as well as TypeScript?",
-          "answer": "You don't need one. TypeScript is JavaScript with types added: the two speak the same language, and one project can mix them file by file. {site} is written in strict TypeScript, and your own pages and components can be plain .js or .jsx files next to it. They use the kit's components, database and sign-in as they are and work out of the box. Rename a file to .tsx when you want TypeScript to check it."
+          "answer": "No. {site} is TypeScript only, by choice: strict mode is on, every value has a type, and there is not a single any or ts-ignore in the code. The build checks the types, so a mistake stops it instead of reaching your users, and your editor and your AI agent know the shape of every function, record and response before they run anything.\n\nYou can still write JavaScript. TypeScript is JavaScript with types added, and one project can mix the two file by file: your own pages and components can be plain .js or .jsx files next to the kit's, using its components, database and sign-in as they are. Rename a file to .tsx when you want TypeScript to check it too."
         },
         {
           "question": "Which database providers are supported?",
@@ -813,7 +839,7 @@
         },
         {
           "question": "What if I need help or find a bug?",
-          "answer": "Open an issue on GitHub. It's open source, so you get every update and bug fix by pulling the latest main. For direct support, reach out via email."
+          "answer": "For a question, ask on Discord or in GitHub Discussions. For a bug, open an issue on GitHub: fixes reach you by pulling the latest main. For anything private, write to us by email."
         },
         {
           "question": "What are Pro and Pro Studio?",
@@ -877,6 +903,7 @@
         "Roles: owner, admin, member, and your own",
         "Team billing with seats",
         "Data that belongs to each team",
+        "Switch between your personal space and your teams",
         "Teams in the admin panel",
         "Upgrade path from the free kit",
         "Email support and private Discord",
@@ -955,9 +982,9 @@
     "figureTitle": "Diagram",
     "signup": {
       "$kit": {
-        "title": "Teams are the part we are building next",
-        "body": "The billing, the auth and the admin panel are free and MIT licensed today. Multi-tenancy, roles and team billing are what the Pro adds, and it is being shaped now. Tell us what you would need from it.",
-        "cta": "Join the Pro waitlist",
+        "title": "Teams are in Pro",
+        "body": "The billing, the auth and the admin panel are free and MIT licensed. Multi-tenancy, roles and team billing are what Pro and Pro Studio add, on sale now. Leave your email to hear about each new release.",
+        "cta": "Get Pro news",
         "note": "One short email when there is real news. Unsubscribe anytime, one click."
       },
       "$product": {

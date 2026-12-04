@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { newTab } from "@/lib/new-tab"
 import {
+  ArrowDown,
   ArrowRight,
   Sparkles,
   LayoutGrid,
@@ -110,7 +111,7 @@ export function Hero() {
         >
           <Button asChild variant="gradient" size="xl">
             <a href="#pricing">
-              {t("cta")} <ArrowRight className="h-5 w-5" />
+              {t("cta")} <ArrowDown className="h-5 w-5" aria-hidden="true" />
             </a>
           </Button>
           <Button asChild variant="outline" size="xl">

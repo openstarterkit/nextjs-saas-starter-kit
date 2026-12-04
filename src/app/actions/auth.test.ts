@@ -34,7 +34,7 @@ vi.mock("@/lib/prisma", () => ({
   prisma: { user: { findUnique: (...a: unknown[]) => findUnique(...a) } },
 }))
 vi.mock("@/lib/rate-limit", () => ({
-  checkRateLimit: () => allowRateLimit(),
+  checkRateLimit: (...a: unknown[]) => allowRateLimit(...a),
   rateLimitKeyFromIp: async (scope: string) => `${scope}:test`,
 }))
 
@@ -97,6 +97,28 @@ describe("signInWithPassword", () => {
     expect(await redirectOf(() => signInWithPassword(form({ email: "a@b.co", password: "pw" })))).toBe(
       "/login?error=credentials"
     )
+  })
+
+  it("stops before the password check when the address or the IP is over the limit", async () => {
+    allowRateLimit.mockReturnValue(false)
+    expect(await redirectOf(() => signInWithPassword(form({ email: "a@b.co", password: "pw" })))).toBe(
+      "/login?error=rate"
+    )
+    expect(signInEmail).not.toHaveBeenCalled()
+  })
+
+  it("counts per IP (20) and per address (5), the address normalised", async () => {
+    await redirectOf(() => signInWithPassword(form({ email: " A@B.co ", password: "pw" })))
+    expect(allowRateLimit).toHaveBeenCalledWith("signin-ip:test", 20)
+    expect(allowRateLimit).toHaveBeenCalledWith("signin:a@b.co", 5)
+  })
+
+  it("refuses on the address alone, when the IP is still under its limit", async () => {
+    allowRateLimit.mockImplementation((key: string) => !key.startsWith("signin:"))
+    expect(await redirectOf(() => signInWithPassword(form({ email: "a@b.co", password: "pw" })))).toBe(
+      "/login?error=rate"
+    )
+    expect(signInEmail).not.toHaveBeenCalled()
   })
 
   it("lowercases and trims the address before handing it over", async () => {

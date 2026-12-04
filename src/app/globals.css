@@ -69,9 +69,21 @@
    `.dark` the other way round): the hero's dashboard preview has its own
    switch. `dark:` stops at a `.light` boundary; specificity stays zero. */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.light, .light *)));
-/* Active while the dashboard sidebar is collapsed to icons (class set on <html>
-   by SidebarCollapseToggle, persisted in localStorage). */
-@custom-variant sidebar-collapsed (&:where(html.sidebar-collapsed *));
+/* Active while the dashboard sidebar is collapsed to icons: the class set on
+   <html> by SidebarCollapseToggle, persisted in localStorage, and always from
+   640 to 700px wide, where the sidebar has room for its icons only and the
+   switch is hidden. Below 640 the full-screen menu (MobileSidebar) shows the
+   sidebar's parts at full size. */
+@custom-variant sidebar-collapsed {
+  &:where(html.sidebar-collapsed *) {
+    @slot;
+  }
+  @media (min-width: 640px) and (max-width: 699.98px) {
+    &:where(html *) {
+      @slot;
+    }
+  }
+}
 
 :root,
 .light {

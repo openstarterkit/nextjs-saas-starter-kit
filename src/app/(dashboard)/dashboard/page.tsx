@@ -119,7 +119,8 @@ export default async function DashboardPage() {
             <CardTitle className="text-base">
               {t("upsellTitle")}
             </CardTitle>
-            <CardDescription>
+            {/* Darker than the muted grey on the blue tint (4.36:1, AA wants 4.5). */}
+            <CardDescription className="text-foreground/75">
               {t("upsellBody")}
             </CardDescription>
           </CardHeader>

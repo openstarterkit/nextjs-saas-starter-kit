@@ -7,6 +7,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [2.7.1] - 2026-12-04
+
+📱 **The dashboard on a phone, and a confirmation before what cannot be undone.** On a phone the hamburger now opens the sidebar over the whole screen, with your account at its foot. Deleting a project and making someone an admin ask first, and password sign-in has a rate limit of its own. A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure. One file is gone, `mobile-nav.tsx`: if you added entries to it, [Upgrading](./docs/upgrading.md) says where they go.
+
+### Added
+
+- **A confirmation before deleting a project.** The button deleted at once; it now asks in a dialog that names the project, with Cancel focused
+- **A confirmation before making someone an admin**, naming the address and saying that the admin panel has no button to take the role back
+- **An end-to-end test of the dashboard's navigation** at the three widths where it changes
+
+### Changed
+
+- **The dashboard's navigation on a phone.** Below 640px the hamburger opens the sidebar over the whole screen: the same entries, and at the foot the row with your name, whose menu opens upwards while the page behind it blurs. It replaces the short dropdown of links and the avatar top right. From 640 to 700px the sidebar shows its icons only; from 700px it opens on its own, or stays as the collapse switch left it. The admin panel works the same way. `src/components/dashboard/mobile-nav.tsx` is removed: the menu shows the sidebar's own components, so an entry is added once, in `sidebar-nav.tsx`
+- **Menus stop at the edge of the screen** and scroll, instead of cutting off their last items on a short phone
+- **Share images carry the version in their address** (`?v=2.7.1`), so Discord, X and the rest fetch the new picture after a release instead of the one they cached
+- **The upgrading guide on the site** folds each list of files that may conflict into one line you open; on GitHub the Markdown reads as before
+- **The newsletter's Join button in the footer** is an outline, like the other secondary buttons
+- **Dependencies**: Next.js 16.4.6, Better Auth 1.7.29 and the minors of the same lines; the GitHub Actions in CI are pinned to a commit, with the version alongside
+
+### Fixed
+
+- **Password sign-in is rate limited**: five tries per address and twenty per IP in fifteen minutes, checked before the password. The sign-in form calls Better Auth from a server action, which Better Auth's own limiter does not see
+- **Contrast**: darker text on the dashboard's cards, and underlined links in the blog's RSS line and on the contact page, for WCAG 2.1 AA
+
+---
+
 ## [2.7.0] - 2026-11-29
 
 🔩 **OpenStarterKit has a new look.** The project is growing, and so is its mark. It's a screw: the small part that holds a structure together. That's what OpenStarterKit is meant to be for builders: you move fast, the structure holds. Same project, same philosophy, same commitment to open source.
@@ -836,6 +862,10 @@ We found it while checking whether the issuer format was worth reporting upstrea
 - Production build: 0 TypeScript errors, 0 ESLint errors, 14 routes
 - Stack chosen best-of-breed with **no vendor lock-in**: every component is swappable
 
+[2.7.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.1
+[2.7.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.0
+[2.6.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.6.1
+[2.6.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.6.0
 [2.5.3]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.5.3
 [2.5.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.5.2
 [2.5.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.5.1

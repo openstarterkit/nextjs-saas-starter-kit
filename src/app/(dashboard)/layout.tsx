@@ -6,7 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle"
 import { UserMenu } from "@/components/dashboard/user-menu"
 import { PoweredBy } from "@/components/powered-by"
 import { Logo } from "@/components/logo"
-import { MobileNav } from "@/components/dashboard/mobile-nav"
+import { MobileSidebar } from "@/components/dashboard/mobile-sidebar"
 import { SidebarNav } from "@/components/dashboard/sidebar-nav"
 import { SidebarCollapseToggle } from "@/components/dashboard/sidebar-collapse-toggle"
 import { HeaderBreadcrumbs } from "@/components/dashboard/header-breadcrumbs"
@@ -23,7 +23,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <div className="flex min-h-screen bg-muted/20">
-      <aside className="sticky top-0 hidden h-screen w-60 flex-col border-r border-border bg-background transition-[width] duration-200 md:flex sidebar-collapsed:w-16">
+      <aside className="sticky top-0 hidden h-screen w-60 flex-col border-r border-border bg-background transition-[width] duration-200 sm:flex sidebar-collapsed:w-16">
         <div className="flex h-16 items-center border-b border-border px-5 sidebar-collapsed:justify-center sidebar-collapsed:px-0">
           <Link href="/" className="flex items-center gap-2 font-bold text-foreground">
             <Logo animated wordmarkClassName="sidebar-collapsed:hidden" />
@@ -41,7 +41,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           child (a table) inflates the whole column past the viewport instead of
           scrolling inside its own container. */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background px-4 md:px-6">
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between border-b border-border bg-background px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
             <SidebarCollapseToggle />
             <HeaderBreadcrumbs
@@ -51,16 +51,18 @@ export default async function DashboardLayout({ children }: { children: React.Re
               labels={{ projects: tNav("projects"), billing: tNav("billing"), settings: tNav("settings") }}
             />
           </div>
-          <div className="flex items-center gap-1 md:hidden">
-            <MobileNav variant="dashboard" showAdminLink={user.role === "ADMIN"} showDevDocsLink={showDevDocs} />
+          <div className="flex items-center gap-1 sm:hidden">
+            {/* Below 640px the sidebar itself, over the whole screen. */}
+            <MobileSidebar logo={<Logo animated wordmarkClassName="text-base font-bold text-foreground" />}>
+              <SidebarNav variant="dashboard" showAdminLink={user.role === "ADMIN"} showDevDocsLink={showDevDocs} />
+              <div className="border-t border-border px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+                <UserMenu name={user.name} email={user.email} image={user.image} plan={plan} />
+              </div>
+            </MobileSidebar>
             <Logo animated wordmarkClassName="text-base font-bold text-foreground" />
           </div>
           <div className="flex items-center gap-3 ml-auto">
             <ThemeToggle />
-            {/* A phone has no sidebar: the avatar stays top right there. */}
-            <div className="md:hidden">
-              <UserMenu name={user.name} email={user.email} image={user.image} plan={plan} side="bottom" hideDetails />
-            </div>
           </div>
         </header>
         {/* Narrower than the public pages on purpose. Here the sidebar already

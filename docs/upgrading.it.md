@@ -2,7 +2,7 @@
 title: Aggiornare
 description: Prendere una versione nuova del kit senza perdere il proprio lavoro, e sapere prima quanto costa.
 translated_from: upgrading.md
-source_checksum: 48456cdcffd3
+source_checksum: caabf881b7d8
 ---
 
 # Aggiornare
@@ -44,67 +44,156 @@ npx prisma migrate deploy
 
 I conflitti nascono dove hai modificato le stesse righe toccate dalla release. È il costo onesto di possedere il codice, ed è più piccolo di quanto sembri se il tuo lavoro vive dove il kit se lo aspetta: le tue rotte sotto `src/app`, i tuoi componenti in cartelle proprie, i tuoi testi in `src/locales`. I file che vanno in conflitto più spesso sono quelli che tutti modificano: `src/config/site.ts`, i file dei messaggi, `prisma/schema.prisma`.
 
+Ogni versione qui sotto elenca, uno per riga, i file dove un merge può andare in conflitto: cerca i tuoi e salta il resto. Un file che non hai mai modificato prende la versione nuova da solo.
+
 Prima di una MAJOR leggi il [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md). Dice cosa si è spostato.
+
+## 2.7.1: la sidebar sul telefono, e una conferma prima di ciò che non si annulla
+
+Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare.
+
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/components/dashboard/mobile-nav.tsx` (voci che hai aggiunto al menu del telefono): è stato tolto. Sotto i 640px il menu a tutto schermo mostra la sidebar stessa, quindi aggiungi le tue voci solo in `sidebar-nav.tsx` ed elimina il file nel merge.
+- `src/app/(dashboard)/layout.tsx` e `src/app/(admin)/layout.tsx` (l'intestazione e la sidebar): il menu del telefono è `MobileSidebar`, con la riga dell'account in fondo; l'avatar in alto a destra non c'è più, e la soglia è `sm` invece di `md`.
+- `src/app/globals.css` (la variante `sidebar-collapsed`): vale anche da 640 a 700px di larghezza.
+- `src/components/dashboard/sidebar-nav.tsx`, `sidebar-collapse-toggle.tsx` e `header-breadcrumbs.tsx` (la sidebar e l'intestazione): l'interruttore per chiuderla compare da 700px, le breadcrumb da 640px.
+- `src/components/ui/dropdown-menu.tsx` (l'aspetto dei menu): un'altezza massima, oltre la quale il menu scorre.
+- `src/app/actions/auth.ts` (l'accesso con password): un limite di tentativi prima del controllo della password.
+- `src/app/(dashboard)/dashboard/projects/[id]/page.tsx` (la pagina del progetto): Delete apre una conferma, `src/components/dashboard/delete-project.tsx`.
+- `src/components/admin/promote-user-button.tsx` e `src/app/(admin)/admin/users/page.tsx` (rendere admin un utente): una conferma che nomina l'indirizzo.
+- `src/app/(dashboard)/dashboard/page.tsx`, `src/components/dashboard/get-started-checklist.tsx`, `src/components/blog/blog-index.tsx` e la pagina dei contatti (colori e link): testo più scuro sulle card della dashboard, link sottolineati.
+- `src/lib/metadata.ts` e la pagina dell'articolo del blog (immagini di condivisione): il loro indirizzo porta la versione.
+- `src/app/[locale]/(docs)/docs/[slug]/page.tsx` (la pagina dei docs): un plugin Markdown in più, `src/lib/remark-collapsible.ts`.
+- `src/components/landing/footer-signup.tsx` e `hero.tsx` (la landing): il pulsante Join del footer è a contorno, e il primo pulsante dell'hero punta in giù.
+- `src/locales/en.json` (i tuoi testi): chiavi nuove per le due conferme e per il menu del telefono; tieni le tue e aggiungile.
+- `.github/workflows/ci.yml` (la tua CI): le azioni sono fissate a un commit.
 
 ## 2.7.0: un nuovo simbolo di OpenStarterKit, e un link alla tua community
 
 Una MINOR: `git pull`, `npm install`. Niente da migrare. `NEXT_PUBLIC_DISCORD_URL` è facoltativa: se non la imposti non cambia nulla.
 
-**Dove un merge può andare in conflitto.** `src/components/powered-by.tsx`, se hai ridisegnato il badge *Built with*: il suo simbolo ora è `MarkGlyph` da `src/components/logo.tsx`. `src/components/docs/star-on-github.tsx`, se hai cambiato il pulsante in fondo ai docs: ora è un semplice contorno. I due layout dei docs, se hai cambiato la riga d'aiuto in fondo: si è spostata in `src/components/docs/docs-help.tsx`. Il tuo logo in `src/components/logo.tsx` e `src/app/icon.tsx` non cambia, a meno che tu non abbia toccato le stesse righe, dove è disegnato il simbolo del kit.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/components/powered-by.tsx` (il badge *Built with*): il suo simbolo ora è `MarkGlyph` da `src/components/logo.tsx`.
+- `src/components/docs/star-on-github.tsx` (il pulsante in fondo ai docs): ora è un semplice contorno.
+- I due layout dei docs (la riga d'aiuto in fondo): si è spostata in `src/components/docs/docs-help.tsx`.
+- `src/components/logo.tsx` e `src/app/icon.tsx` (il tuo logo): non cambiano, a meno che tu non abbia toccato le stesse righe, dove è disegnato il simbolo del kit.
 
 ## 2.6.1: niente hreflang verso pagine non tradotte, anteprime senza rimando
 
 Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare.
 
-**Dove un merge può andare in conflitto.** `src/i18n/routing.ts`, se hai cambiato il routing: un'opzione nuova, `alternateLinks: false`. `src/proxy.ts`, se hai cambiato i percorsi senza lingua: `/og` si aggiunge all'elenco. `src/app/[locale]/(public)/blog/[slug]/page.tsx`, se hai cambiato i metadati dell'articolo: Open Graph e Twitter ora nominano la loro immagine. L'immagine dell'articolo si è spostata da `src/app/[locale]/(public)/blog/[slug]/opengraph-image.tsx` a `src/app/og/blog/[slug]/route.tsx`: se l'avevi ridisegnata, riporta lì le tue modifiche. Un tuo `opengraph-image` dentro `src/app/[locale]/` riceve lo stesso indirizzo con `/en/` e un rimando: spostalo allo stesso modo se lo vuoi servito direttamente.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/i18n/routing.ts` (il routing): un'opzione nuova, `alternateLinks: false`.
+- `src/proxy.ts` (i percorsi senza lingua): `/og` si aggiunge all'elenco.
+- `src/app/[locale]/(public)/blog/[slug]/page.tsx` (i metadati dell'articolo): Open Graph e Twitter ora nominano la loro immagine.
+- `src/app/[locale]/(public)/blog/[slug]/opengraph-image.tsx` (l'immagine dell'articolo, se l'avevi ridisegnata): si è spostata in `src/app/og/blog/[slug]/route.tsx`; riporta lì le tue modifiche.
+- Un tuo `opengraph-image` dentro `src/app/[locale]/`: riceve lo stesso indirizzo con `/en/` e un rimando; spostalo allo stesso modo se lo vuoi servito direttamente.
 
 ## 2.6.0: un banner dei cookie da accendere, e un mirror su GitLab
 
 Una MINOR: `git pull`, `npm install`. Niente da migrare. Le due variabili nuove sono facoltative: lascia vuote `NEXT_PUBLIC_COOKIE_CONSENT` e `NEXT_PUBLIC_GITLAB_URL` e non cambia niente.
 
-**Dove un merge può andare in conflitto.** `src/app/layout.tsx`, se hai cambiato il layout principale: il banner sta dentro il provider delle lingue. `src/components/landing/footer.tsx`, se hai cambiato il footer: *Cookie settings* si aggiunge ai link legali. `src/components/landing/hero.tsx`, `navbar.tsx` e `mobile-menu.tsx`, se hai cambiato i link alle demo: usano `newTab()` da `src/lib/new-tab.ts`. `src/components/landing/pricing.tsx` e `src/config/site.ts`, se hai cambiato il piano Free o i link: il bottone GitLab e `links.gitlab`. `src/app/[locale]/(public)/cookies/page.tsx`, se hai riscritto la cookie policy: la sezione 3 segue l'interruttore. `src/locales/en.json`: le chiavi nuove `consent`, `footer.cookieSettings` e `getOnGitlab`. `package.json` e `package-lock.json`: un override di `minimatch` e aggiornamenti minori; tieni le tue modifiche, prendi le righe nuove, poi `npm install`.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/app/layout.tsx` (il layout principale): il banner sta dentro il provider delle lingue.
+- `src/components/landing/footer.tsx` (il footer): *Cookie settings* si aggiunge ai link legali.
+- `src/components/landing/hero.tsx`, `navbar.tsx` e `mobile-menu.tsx` (i link alle demo): usano `newTab()` da `src/lib/new-tab.ts`.
+- `src/components/landing/pricing.tsx` e `src/config/site.ts` (il piano Free o i link): il bottone GitLab e `links.gitlab`.
+- `src/app/[locale]/(public)/cookies/page.tsx` (la cookie policy): la sezione 3 segue l'interruttore.
+- `src/locales/en.json`: le chiavi nuove `consent`, `footer.cookieSettings` e `getOnGitlab`.
+- `package.json` e `package-lock.json`: un override di `minimatch` e aggiornamenti minori. Tieni le tue modifiche, prendi le righe nuove, poi `npm install`.
 
 ## 2.5.3: Better Auth 1.7.18, e le regole del kit valgono da qualunque parte arrivi la richiesta
 
 Una PATCH: `git pull`, `npm install`. Niente da migrare. Se attivi su Stripe un metodo di pagamento differito, aggiungi `checkout.session.async_payment_succeeded` e `checkout.session.async_payment_failed` al tuo endpoint webhook, vedi [Billing](./billing.md).
 
-**Dove un merge può andare in conflitto.** `src/auth.ts`, se hai cambiato la configurazione dell'autenticazione: `sendMagicLink` ha due controlli in più, e ci sono i blocchi nuovi `hooks`, `databaseHooks.session` e `databaseHooks.user.update`. `src/lib/email.ts`, se hai cambiato i template: le quattro interpolazioni `{ name: ... }` ora passano da `escapeHtml`. `src/app/actions/profile.ts` e lo schema della registrazione in `src/app/actions/auth.ts`, se hai cambiato le regole sul nome: tutti e due ora rifiutano un indirizzo web, con la regola in `src/lib/display-name.ts`. `src/app/api/webhooks/stripe/route.ts`, se hai cambiato il webhook: due eventi nuovi e un controllo sul pagamento in cima al ramo una tantum. `src/app/api/newsletter/route.ts` e `src/app/api/admin/newsletter-export/route.ts`, se hai cambiato la newsletter: il formato di `source` e la funzione per le celle in `src/lib/csv.ts`. `package.json` e `package-lock.json`, per Better Auth e Next.js: tieni le tue modifiche, prendi le versioni nuove, poi `npm install`. Se i tuoi form mandano alla newsletter un `source` con maiuscole o spazi, ora viene salvato con il valore predefinito: usa lettere minuscole, cifre, `:`, `_` e `-`.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/auth.ts` (la configurazione dell'autenticazione): `sendMagicLink` ha due controlli in più, e ci sono i blocchi nuovi `hooks`, `databaseHooks.session` e `databaseHooks.user.update`.
+- `src/lib/email.ts` (i template): le quattro interpolazioni `{ name: ... }` ora passano da `escapeHtml`.
+- `src/app/actions/profile.ts` e lo schema della registrazione in `src/app/actions/auth.ts` (le regole sul nome): tutti e due ora rifiutano un indirizzo web, con la regola in `src/lib/display-name.ts`.
+- `src/app/api/webhooks/stripe/route.ts` (il webhook): due eventi nuovi e un controllo sul pagamento in cima al ramo una tantum.
+- `src/app/api/newsletter/route.ts` e `src/app/api/admin/newsletter-export/route.ts` (la newsletter): il formato di `source` e la funzione per le celle in `src/lib/csv.ts`.
+- `package.json` e `package-lock.json` (Better Auth e Next.js): tieni le tue modifiche, prendi le versioni nuove, poi `npm install`.
+
+Se i tuoi form mandano alla newsletter un `source` con maiuscole o spazi, ora viene salvato con il valore predefinito: usa lettere minuscole, cifre, `:`, `_` e `-`.
 
 ## 2.5.2: una demo pubblica non mostra più ai visitatori l'IP degli altri
 
 Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare. Cambia solo il comportamento dei deployment con `DEMO_MODE` acceso.
 
-**Dove un merge può andare in conflitto.** `src/components/settings/active-sessions.tsx`, se hai cambiato la scheda delle sessioni: la parte della demo sta intorno alla lista e ai due form. `src/app/(auth)/login/page.tsx`, se hai cambiato i pulsanti della demo: li segue una riga. Tieni le tue modifiche e prendi le parti della demo.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/components/settings/active-sessions.tsx` (la scheda delle sessioni): la parte della demo sta intorno alla lista e ai due form.
+- `src/app/(auth)/login/page.tsx` (i pulsanti della demo): li segue una riga.
+
+Tieni le tue modifiche e prendi le parti della demo.
 
 ## 2.5.1: gli script del seed tornano a funzionare
 
 Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare.
 
-**Dove un merge può andare in conflitto.** `package.json`, se hai cambiato i suoi script o le dipendenze: `db:seed` e `db:seed:demo` ora cominciano con `node --env-file-if-exists=.env --env-file-if-exists=.env.local -r ts-node/register`, e `dotenv-cli` non è più una dipendenza. Tieni le tue modifiche, prendi queste due righe, poi `npm install`. Se un tuo script chiama `dotenv -e`, ha smesso di funzionare con la 2.3.3 per la stessa ragione: dagli lo stesso inizio.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `package.json` (i suoi script o le dipendenze): `db:seed` e `db:seed:demo` ora cominciano con `node --env-file-if-exists=.env --env-file-if-exists=.env.local -r ts-node/register`, e `dotenv-cli` non è più una dipendenza. Tieni le tue modifiche, prendi queste due righe, poi `npm install`.
+
+Se un tuo script chiama `dotenv -e`, ha smesso di funzionare con la 2.3.3 per la stessa ragione: dagli lo stesso inizio.
 
 ## 2.5.0: gli utenti e la lista d'attesa dell'admin su pagine loro, il menu dell'account in fondo alla barra laterale
 
 Una MINOR: `git pull`, `npm install`. Niente da migrare, niente da configurare.
 
-**Dove un merge può andare in conflitto.** `src/components/dashboard/user-menu.tsx`, se hai cambiato il menu dell'account: la variante `inHeader` della 2.4.0 non c'è più, il pulsante è l'avatar col nome e il menu si apre verso l'alto, con l'email e il piano in testa, e *Upgrade plan* sul piano gratuito. I layout della dashboard e dell'admin, `src/app/(dashboard)/layout.tsx` e `src/app/(admin)/layout.tsx`, se hai cambiato l'intestazione o la barra laterale: il menu è passato dall'intestazione al fondo della barra laterale, e sul telefono resta in alto a destra. `src/components/landing/navbar.tsx`, se hai cambiato la barra delle pagine pubbliche: chi ha fatto l'accesso trova il menu dell'account accanto al pulsante Dashboard. `src/components/theme-toggle.tsx`, se hai ridisegnato il cambio di tema: ora condivide la scelta con quello del menu. `src/components/navigation-overlay.tsx` e `src/app/globals.css`, se hai ridisegnato il caricamento delle pagine o aggiunto animazioni: la barra di caricamento e due animazioni sono nuove, in fondo ai keyframe. `src/app/[locale]/(public)/changelog/page.tsx`, se hai cambiato la pagina del changelog. `src/lib/email.ts` e `src/app/api/newsletter/route.ts`, se hai cambiato l'iscrizione alla newsletter. `package.json`, per l'override: tieni le tue modifiche, aggiungilo, poi `npm install`. `src/app/(admin)/admin/page.tsx`, se hai cambiato la panoramica dell'admin: la tabella degli utenti è passata nel nuovo `src/app/(admin)/admin/users/page.tsx`, e l'avatar e la data in `src/components/admin/user-parts.tsx`; porta con lei le tue modifiche alla tabella. La tabella della lista d'attesa si è spostata allo stesso modo, in `src/app/(admin)/admin/waitlist/page.tsx`. `src/components/dashboard/sidebar-nav.tsx` e `mobile-nav.tsx`, se hai aggiunto voci: l'admin ha Users e Waitlist, e l'Overview ha lo scudo. `src/components/settings/route-modal.tsx`, `settings-view.tsx` e `active-sessions.tsx`, se hai cambiato Settings: la modale ha la barra fissa del titolo e le sessioni sono cinque. `src/components/ui/pagination.tsx`, se hai ridisegnato la paginazione del blog: oltre sette pagine ora raccoglie quelle di mezzo. `GEMINI.md` è nuovo e non può andare in conflitto.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/components/dashboard/user-menu.tsx` (il menu dell'account): la variante `inHeader` della 2.4.0 non c'è più, il pulsante è l'avatar col nome e il menu si apre verso l'alto, con l'email e il piano in testa, e *Upgrade plan* sul piano gratuito.
+- `src/app/(dashboard)/layout.tsx` e `src/app/(admin)/layout.tsx` (l'intestazione o la barra laterale): il menu è passato dall'intestazione al fondo della barra laterale, e sul telefono resta in alto a destra.
+- `src/components/landing/navbar.tsx` (la barra delle pagine pubbliche): chi ha fatto l'accesso trova il menu dell'account accanto al pulsante Dashboard.
+- `src/components/theme-toggle.tsx` (il cambio di tema): ora condivide la scelta con quello del menu.
+- `src/components/navigation-overlay.tsx` e `src/app/globals.css` (il caricamento delle pagine, o animazioni che hai aggiunto): la barra di caricamento e due animazioni sono nuove, in fondo ai keyframe.
+- `src/app/[locale]/(public)/changelog/page.tsx` (la pagina del changelog).
+- `src/lib/email.ts` e `src/app/api/newsletter/route.ts` (l'iscrizione alla newsletter).
+- `package.json` (l'override): tieni le tue modifiche, aggiungilo, poi `npm install`.
+- `src/app/(admin)/admin/page.tsx` (la panoramica dell'admin): la tabella degli utenti è passata nel nuovo `src/app/(admin)/admin/users/page.tsx`, e l'avatar e la data in `src/components/admin/user-parts.tsx`; porta con lei le tue modifiche alla tabella. La tabella della lista d'attesa si è spostata allo stesso modo, in `src/app/(admin)/admin/waitlist/page.tsx`.
+- `src/components/dashboard/sidebar-nav.tsx` e `mobile-nav.tsx` (voci che hai aggiunto): l'admin ha Users e Waitlist, e l'Overview ha lo scudo.
+- `src/components/settings/route-modal.tsx`, `settings-view.tsx` e `active-sessions.tsx` (Settings): la modale ha la barra fissa del titolo e le sessioni sono cinque.
+- `src/components/ui/pagination.tsx` (la paginazione del blog): oltre sette pagine ora raccoglie quelle di mezzo.
+
+`GEMINI.md` è nuovo e non può andare in conflitto.
 
 ## 2.4.0: briciole di pane nell'intestazione, il menu dell'account in alto a destra
 
 Una MINOR: `git pull`, `npm install`. Niente da migrare. `NEXT_PUBLIC_SHOW_FOOTER_WORDMARK` è nuova e facoltativa: impostala a `"true"` per mostrare il nome del tuo prodotto sotto il footer, lasciala vuota e le tue pagine restano come prima.
 
-**Dove un merge può andare in conflitto.** I layout della dashboard e dell'admin, `src/app/(dashboard)/layout.tsx` e `src/app/(admin)/layout.tsx`, se hai cambiato l'intestazione o la barra laterale: l'intestazione ora contiene le briciole di pane a sinistra e il menu dell'account a destra, e la barra laterale finisce con la navigazione. Tieni le tue aggiunte, prendi la struttura nuova. Se hai aggiunto pagine con un segmento loro, dagli un'etichetta in `labels` lì, altrimenti la sua briciola resta fuori. `src/components/dashboard/sidebar-nav.tsx` e `mobile-nav.tsx`, se hai aggiunto voci: l'Admin Panel è uscito dall'elenco ed è sceso in fondo, accanto a un link Developer docs acceso da `showDevDocsLink`. `src/components/dashboard/user-menu.tsx` ha una variante nuova, `inHeader`. `src/components/landing/footer.tsx` cambia in due punti, il link Pricing e la scritta del marchio in fondo, se hai modificato il tuo footer. `src/app/(auth)/login/page.tsx` e `src/auth.ts`, se hai aggiunto un provider di accesso: i provider ora vengono da `src/lib/oauth-providers.ts`, quindi aggiungi lì il tuo e compare solo quando le sue chiavi sono impostate.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/app/(dashboard)/layout.tsx` e `src/app/(admin)/layout.tsx` (l'intestazione o la barra laterale): l'intestazione ora contiene le briciole di pane a sinistra e il menu dell'account a destra, e la barra laterale finisce con la navigazione. Tieni le tue aggiunte, prendi la struttura nuova. Se hai aggiunto pagine con un segmento loro, dagli un'etichetta in `labels` lì, altrimenti la sua briciola resta fuori.
+- `src/components/dashboard/sidebar-nav.tsx` e `mobile-nav.tsx` (voci che hai aggiunto): l'Admin Panel è uscito dall'elenco ed è sceso in fondo, accanto a un link Developer docs acceso da `showDevDocsLink`.
+- `src/components/dashboard/user-menu.tsx`: una variante nuova, `inHeader`.
+- `src/components/landing/footer.tsx` (il tuo footer): cambia in due punti, il link Pricing e la scritta del marchio in fondo.
+- `src/app/(auth)/login/page.tsx` e `src/auth.ts` (un provider di accesso che hai aggiunto): i provider ora vengono da `src/lib/oauth-providers.ts`, quindi aggiungi lì il tuo e compare solo quando le sue chiavi sono impostate.
 
 ## 2.3.7: Next.js 16.4.2 per gli avvisi di sicurezza del 14 ottobre
 
 Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare. **Prendila subito** se la tua app ha una Server Action, come il kit: Next.js 16.4.1 ha corretto un blocco del server (denial of service) che colpisce ogni app con App Router che ne abbia una, e la 16.4.2 contiene quella correzione.
 
-**Dove un merge può andare in conflitto.** Solo `package.json` e `package-lock.json`, se hai cambiato tu le dipendenze: tieni le tue, prendi le versioni nuove, poi `npm install`. `src/components/navigation-overlay.tsx` cambia di poche righe, se hai ridisegnato il loader delle pagine.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `package.json` e `package-lock.json` (dipendenze che hai cambiato tu): tieni le tue, prendi le versioni nuove, poi `npm install`.
+- `src/components/navigation-overlay.tsx` (il loader delle pagine): cambia di poche righe.
 
 ## 2.3.6: il proxy legge la sessione solo dove serve
 
 Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare.
 
-**Dove un merge può andare in conflitto.** In `src/proxy.ts` le liste dei percorsi si calcolano prima, e `getSession` parte solo se una di loro corrisponde: se hai aggiunto prefissi a `PROTECTED_ROUTES`, `ADMIN_ROUTES` o `AUTH_ROUTES` tienili, e tieni ogni tua area privata in `PROTECTED_ROUTES`. Il matcher in fondo ora salta anche `.mp4` e `.webm`. In `src/components/landing/navbar.tsx`, `nav-links.tsx` e `mobile-menu.tsx` il punto di rottura è passato da `md` a `xl`: tieni i tuoi link, prendi le classi nuove. In `src/lib/email.ts`, `syncNewsletterContact` aggiorna prima di creare ed è nuova `isNewsletterContactUnsubscribed`; `src/app/api/newsletter/route.ts` ha un ramo in più.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/proxy.ts` (le liste dei percorsi): si calcolano prima, e `getSession` parte solo se una di loro corrisponde. Se hai aggiunto prefissi a `PROTECTED_ROUTES`, `ADMIN_ROUTES` o `AUTH_ROUTES` tienili, e tieni ogni tua area privata in `PROTECTED_ROUTES`. Il matcher in fondo ora salta anche `.mp4` e `.webm`.
+- `src/components/landing/navbar.tsx`, `nav-links.tsx` e `mobile-menu.tsx` (i tuoi link): il punto di rottura è passato da `md` a `xl`. Tieni i tuoi link, prendi le classi nuove.
+- `src/lib/email.ts` (la newsletter): `syncNewsletterContact` aggiorna prima di creare, ed è nuova `isNewsletterContactUnsubscribed`.
+- `src/app/api/newsletter/route.ts`: un ramo in più.
 
 **Se incassi con Stripe**, confronta nel pannello di Stripe la versione dell'API del tuo endpoint webhook con `apiVersion` in `src/lib/stripe.ts` (`2026-08-26.dahlia`): devono coincidere, vedi [Deployment](./deployment.md). Poi manda un evento di prova con `stripe trigger checkout.session.completed`.
 
@@ -114,7 +203,14 @@ Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare. 
 
 Ogni email ora passa da `sendEmail()` in `src/lib/email-transport.ts`, e ogni controllo *le email sono attive?* da `emailEnabled()`. Per usare un altro provider riscrivi quelle due funzioni: [Email](./email.md) ha gli esempi.
 
-**Dove un merge può andare in conflitto.** Se hai modificato `src/lib/email.ts`, le tue modifiche stanno accanto a chiamate che ora sono `sendEmail({ kind, to, subject, html })`: tieni i tuoi contenuti, prendi la chiamata nuova. Se hai modificato la barra laterale in `src/app/(dashboard)/layout.tsx` o `src/app/(admin)/layout.tsx`, il menu account è passato dal fondo alla cima. I file `loading.tsx` ora mostrano `RouteLoading` da `src/components/navigation-overlay.tsx`; uno scheletro tuo può restare, ma il caricamento compare anche sui link verso la dashboard, quindi forse vorrai toglierlo. `src/components/blog/code-block.tsx` mostra sempre la sua intestazione. In `src/components/landing/hero.tsx` e `footer.tsx` tieni i tuoi testi e prendi il markup nuovo; in `src/app/globals.css` sono cambiati la variante `dark`, il selettore `:root, .light` e una regola per il cursore a manina, e i tuoi token restano come sono.
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/lib/email.ts`: le tue modifiche stanno accanto a chiamate che ora sono `sendEmail({ kind, to, subject, html })`. Tieni i tuoi contenuti, prendi la chiamata nuova.
+- `src/app/(dashboard)/layout.tsx` o `src/app/(admin)/layout.tsx` (la barra laterale): il menu account è passato dal fondo alla cima.
+- I file `loading.tsx`: ora mostrano `RouteLoading` da `src/components/navigation-overlay.tsx`. Uno scheletro tuo può restare, ma il caricamento compare anche sui link verso la dashboard, quindi forse vorrai toglierlo.
+- `src/components/blog/code-block.tsx`: mostra sempre la sua intestazione.
+- `src/components/landing/hero.tsx` e `footer.tsx`: tieni i tuoi testi e prendi il markup nuovo.
+- `src/app/globals.css`: sono cambiati la variante `dark`, il selettore `:root, .light` e una regola per il cursore a manina; i tuoi token restano come sono.
 
 Il footer ha in più un'iscrizione di una riga, spenta finché non imposti `WAITLIST_ENABLED="true"` (quando la tua informativa vera è pubblicata) e solo con un provider email configurato. Finché non la accendi non compare niente. Per toglierla del tutto cancella la sua riga in `src/components/landing/footer.tsx`.
 

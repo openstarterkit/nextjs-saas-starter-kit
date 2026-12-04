@@ -18,8 +18,9 @@ import {
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-// Keep in sync with mobile-nav.tsx — same sections, rendered as the `md`+
-// sidebar. Client component so the current route can stay highlighted.
+// The one list of sections: the sidebar renders it, and below 640px the same
+// component is shown in the full-screen menu (mobile-sidebar.tsx). Client
+// component so the current route can stay highlighted.
 const menus = {
   dashboard: [
     // `exact`: section roots match only themselves, otherwise "Dashboard"
