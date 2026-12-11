@@ -7,7 +7,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
-## [2.8.0] - 2026-12-14
+## [2.8.1] - 2026-12-11
+
+🏅 **The README shows the project's OpenSSF Scorecard.** A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure.
+
+### Added
+
+- **The OpenSSF Scorecard badge in the README**, next to CI: the security score OpenSSF gives this repository, refreshed on every push to `main`. On a clone it still shows ours; the workflow that publishes it runs only on the kit's repository, so to score your own put its name in `.github/workflows/scorecard.yml`, or remove the badge
+
+### Fixed
+
+- **The date of 2.8.0 in this changelog** is 2026-12-11, the day it shipped
+
+## [2.8.0] - 2026-12-11
 
 🔐 **A key committed by mistake now fails CI, and every page carries only its own strings.** CI scans each push for secrets, the local files of AI coding assistants are ignored by git, and CodeQL runs as a workflow you can read. The pages are lighter: the dashboard and the public pages no longer ship the whole dictionary. A MINOR: `git pull`, `npm install`. Nothing to migrate. If you take payments, the Stripe API version changed: [Upgrading](./docs/upgrading.md) has the one check to make.
 
@@ -903,6 +915,7 @@ We found it while checking whether the issuer format was worth reporting upstrea
 - Production build: 0 TypeScript errors, 0 ESLint errors, 14 routes
 - Stack chosen best-of-breed with **no vendor lock-in**: every component is swappable
 
+[2.8.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.1
 [2.8.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.0
 [2.7.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.2
 [2.7.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.1

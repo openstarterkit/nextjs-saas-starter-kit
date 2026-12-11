@@ -41,6 +41,14 @@ Each version below lists the files where a merge may conflict, one per line: loo
 
 Read the [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md) before a MAJOR. It says what moved.
 
+## 2.8.1: the OpenSSF Scorecard badge in the README
+
+A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
+
+**Where a merge may conflict, if you changed these files**
+
+- `README.md` (your own README): one badge more in the first row. Keep yours, and drop ours if you like.
+
 ## 2.8.0: a secret scan in CI, and each page carries only its own strings
 
 A MINOR: `git pull`, `npm install`. Nothing to migrate, no new environment variable.

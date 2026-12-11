@@ -2,7 +2,7 @@
 title: Aggiornare
 description: Prendere una versione nuova del kit senza perdere il proprio lavoro, e sapere prima quanto costa.
 translated_from: upgrading.md
-source_checksum: 3ea3266a01dc
+source_checksum: dc9a941b990f
 ---
 
 # Aggiornare
@@ -47,6 +47,14 @@ I conflitti nascono dove hai modificato le stesse righe toccate dalla release. �
 Ogni versione qui sotto elenca, uno per riga, i file dove un merge può andare in conflitto: cerca i tuoi e salta il resto. Un file che non hai mai modificato prende la versione nuova da solo.
 
 Prima di una MAJOR leggi il [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md). Dice cosa si è spostato.
+
+## 2.8.1: il badge OpenSSF Scorecard nel README
+
+Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare.
+
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `README.md` (il tuo README): un badge in più nella prima riga. Tieni il tuo, e togli il nostro se vuoi.
 
 ## 2.8.0: una scansione dei segreti in CI, e ogni pagina porta solo i suoi testi
 
