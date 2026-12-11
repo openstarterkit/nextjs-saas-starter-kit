@@ -69,3 +69,13 @@ export function getChangelog(): Changelog {
 
   return { intro, releases }
 }
+
+/**
+ * The date of the newest release, skipping sections without one (Unreleased).
+ * The sitemap gives it to the pages that change when a version ships, so their
+ * freshness comes from the release itself and not from file times, which a
+ * clone or a deploy resets.
+ */
+export function latestReleaseDate(changelog: Changelog): string | null {
+  return changelog.releases.find((r) => r.date)?.date ?? null
+}

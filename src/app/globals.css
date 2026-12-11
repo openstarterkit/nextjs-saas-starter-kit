@@ -320,6 +320,34 @@ body {
   pointer-events: none;
 }
 
+/* A quiet scrollbar for the dashboard menu: 4px, and invisible until the
+   pointer is on the menu, so a long menu scrolls without a grey bar beside it
+   all the time. The standard properties can't go below "thin" (about 8px) and
+   in Chrome they switch the webkit ones off, so they are only for browsers
+   without the webkit pseudo-elements (Firefox). */
+.scrollbar-quiet::-webkit-scrollbar {
+  width: 4px;
+}
+.scrollbar-quiet::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-quiet::-webkit-scrollbar-thumb {
+  background: transparent;
+  border-radius: 4px;
+}
+.scrollbar-quiet:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 45%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .scrollbar-quiet {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+  .scrollbar-quiet:hover {
+    scrollbar-color: color-mix(in oklab, var(--muted-foreground) 45%, transparent) transparent;
+  }
+}
+
 /* Respect reduced-motion: disable decorative animations */
 @media (prefers-reduced-motion: reduce) {
   *,

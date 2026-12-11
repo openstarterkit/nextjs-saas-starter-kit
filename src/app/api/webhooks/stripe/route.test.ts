@@ -41,7 +41,7 @@ const original = { ...process.env }
 beforeEach(() => {
   vi.clearAllMocks()
   process.env.STRIPE_WEBHOOK_SECRET = SECRET
-  process.env.STRIPE_SECRET_KEY = "sk_test_placeholder"
+  process.env.STRIPE_SECRET_KEY = "sk_test_placeholder" // gitleaks:allow (placeholder, not a key)
 })
 
 afterEach(() => {
@@ -49,7 +49,7 @@ afterEach(() => {
 })
 
 // Only used to generate signatures locally; it never opens a connection.
-const stripe = new Stripe("sk_test_placeholder")
+const stripe = new Stripe("sk_test_placeholder") // gitleaks:allow (placeholder, not a key)
 
 function event(type: string, data: Record<string, unknown> = {}) {
   return JSON.stringify({

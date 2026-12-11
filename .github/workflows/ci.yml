@@ -15,6 +15,47 @@ permissions:
   contents: read
 
 jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+
+    steps:
+      # Full history, so the commits of this push or pull request can be read
+      # one by one, not only the files as they stand at the end.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # gitleaks (MIT) as a plain binary, pinned by version and checksum like
+      # the actions above. The official gitleaks-action asks for a license key
+      # on repositories owned by an organization; the binary asks for nothing.
+      - name: Install gitleaks
+        run: |
+          curl -sSfL -o gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf gitleaks.tar.gz gitleaks
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+
+      # Two passes. The files as they are now, so a key sitting in the tree
+      # fails today. Then every commit this event adds, so a key committed and
+      # deleted in a later commit still fails: deleting it does not take it out
+      # of the history everyone can read. Findings are redacted in the log. A
+      # placeholder that only looks like a key is allowed on its line with a
+      # `gitleaks:allow` comment, never by switching this step off.
+      - name: Scan for secrets
+        run: |
+          ./gitleaks dir . --redact --no-banner
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            range="${{ github.event.pull_request.base.sha }}..${{ github.sha }}"
+          elif [ -n "${{ github.event.before }}" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            range="${{ github.event.before }}..${{ github.sha }}"
+          else
+            range="${{ github.sha }}~1..${{ github.sha }}"
+          fi
+          ./gitleaks git . --redact --no-banner --log-opts="$range"
+
   build:
     name: Lint & Build
     runs-on: ubuntu-latest

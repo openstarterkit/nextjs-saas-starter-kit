@@ -2,6 +2,7 @@ import { notFound } from "next/navigation"
 import { hasLocale, NextIntlClientProvider } from "next-intl"
 import { getMessages, setRequestLocale } from "next-intl/server"
 import { routing } from "@/i18n/routing"
+import { MESSAGE_SCOPES, pickMessages } from "@/i18n/scopes"
 
 /**
  * Wraps the public surface in the requested locale.
@@ -54,7 +55,7 @@ export default async function LocaleLayout({
    * default locale but still read their strings from the message files.
    */
   return (
-    <NextIntlClientProvider locale={locale} messages={await getMessages({ locale })}>
+    <NextIntlClientProvider locale={locale} messages={pickMessages(await getMessages({ locale }), MESSAGE_SCOPES.public)}>
       {children}
     </NextIntlClientProvider>
   )

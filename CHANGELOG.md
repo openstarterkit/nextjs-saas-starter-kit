@@ -7,6 +7,36 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [2.8.0] - 2026-12-14
+
+🔐 **A key committed by mistake now fails CI, and every page carries only its own strings.** CI scans each push for secrets, the local files of AI coding assistants are ignored by git, and CodeQL runs as a workflow you can read. The pages are lighter: the dashboard and the public pages no longer ship the whole dictionary. A MINOR: `git pull`, `npm install`. Nothing to migrate. If you take payments, the Stripe API version changed: [Upgrading](./docs/upgrading.md) has the one check to make.
+
+### Added
+
+- **A secret scan in CI.** gitleaks runs on every push and pull request, over the files and over each commit, so a key added and then deleted is still caught. Values are masked in the log. A line that only looks like a key can carry `gitleaks:allow` with the reason next to it
+- **The local files of AI coding assistants in `.gitignore`**: Claude Code's `settings.local.json` and `CLAUDE.local.md`, Aider's files and Cursor's `mcp.json`. Some of them save the commands you approved, keys included
+- **CodeQL as a workflow**, `.github/workflows/codeql.yml`, for TypeScript and for the workflows themselves, weekly and on every push. It runs on public repositories, where code scanning is free; on a private one the job is skipped. Next to it, a Scorecard workflow that rates the kit's own repository and is skipped on yours. If you had CodeQL's default setup turned on, turn it off in the repository settings, or GitHub refuses the workflow's results
+- **Property tests** with fast-check: CSV cells, address masking in the logs, backup codes and the message lists are checked against hundreds of generated inputs
+- **Dates in the sitemap**: home, pricing, the docs and the changelog carry the date of the latest release as `lastModified`, blog posts their own date
+- **The Next.js block in `AGENTS.md`**: `next dev` writes it on its own since 16.5, and it tells your AI assistant when the installed Next.js has a known vulnerability. It is committed, so your first `next dev` does not leave `AGENTS.md` modified
+
+### Changed
+
+- **Each part of the app sends the browser only the strings it uses.** The public pages carried the whole message file twice and the dashboard once; now each area carries its own namespaces, listed in `src/i18n/scopes.ts`. On a clone in English, a public page goes from about 71 KB of messages to about 4, the dashboard from about 35 to 8. A test follows the imports from every page to every client component and fails, naming the file, when a component reads a namespace its area does not have
+- **Stripe 23, API version `2026-11-18.endive`.** The webhook endpoint in your Stripe dashboard should use the same version: [Upgrading](./docs/upgrading.md)
+- **A thin scrollbar in the dashboard's menu**, 4px, visible only while the pointer is on the menu
+- **Dependencies**: Next.js 16.5.1, next-intl 4.17.2, @hookform/resolvers 7, the latest Radix primitives and lucide-react
+
+### Removed
+
+- **`@stripe/stripe-js`**, which the kit installed and never imported: checkout redirects to the page Stripe hosts. If you build an embedded checkout, add it back
+
+### Fixed
+
+- **`npm run test:coverage` no longer times out on the password tests.** They hash for real at bcrypt cost 12, slow by design, and with every test file running at once under coverage they could pass vitest's 5 seconds. They have 15 seconds now; what they check is unchanged
+
+---
+
 ## [2.7.2] - 2026-12-04
 
 🩹 **The phone's menu shows its labels again after the sidebar was collapsed.** A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure.
@@ -873,6 +903,7 @@ We found it while checking whether the issuer format was worth reporting upstrea
 - Production build: 0 TypeScript errors, 0 ESLint errors, 14 routes
 - Stack chosen best-of-breed with **no vendor lock-in**: every component is swappable
 
+[2.8.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.0
 [2.7.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.2
 [2.7.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.1
 [2.7.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.0

@@ -23,7 +23,11 @@ describe("passwordSchema", () => {
   })
 })
 
-describe("hashPassword / verifyPassword", () => {
+// These hash for real at cost 12, which is slow by design: about two seconds
+// alone, and past vitest's default 5 seconds under coverage, with every test
+// file running at once. The longer timeout is for that wait only; what each
+// test checks is unchanged.
+describe("hashPassword / verifyPassword", { timeout: 15_000 }, () => {
   it("accepts the right password and rejects the wrong one", async () => {
     const hash = await hashPassword("correct horse battery")
     await expect(verifyPassword("correct horse battery", hash)).resolves.toBe(true)

@@ -34,6 +34,14 @@ yarn-error.log*
 .env*
 !.env.example
 
+# AI coding assistants: personal, machine-local files. Some of them save the
+# commands you approved, keys included, so they never belong in a commit.
+# Shared project instructions (AGENTS.md, CLAUDE.md) stay tracked.
+.claude/settings.local.json
+CLAUDE.local.md
+.aider*
+.cursor/mcp.json
+
 # vercel
 .vercel
 

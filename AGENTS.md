@@ -28,6 +28,11 @@ string typed straight into a component, which is exactly how one gets out: if
 you are about to write words a person will read, they belong in the message
 file.
 
+A client component only receives the namespaces listed for its area in
+`src/i18n/scopes.ts`. If you add one that reads a new namespace, `npm test`
+names the file and the list to add it to; until you do, the page shows the
+key instead of the text.
+
 **The kit is neutral.** No brand name, no positioning, no marketing copy in the
 product. Whoever deploys this ships it to their own users, and a sentence about
 the kit inside their app is your words in their mouth. Anything specific to a
@@ -62,3 +67,11 @@ and shows broken on GitHub. Add `file.dark.webp` next to an image for dark
 mode. See `src/components/docs/doc-media.tsx`.
 
 Before calling work finished: `npx tsc --noEmit`, `npm run lint`, `npm test`.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

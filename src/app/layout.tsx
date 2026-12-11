@@ -5,10 +5,11 @@ import { Toaster } from "@/components/ui/sonner"
 import { NavigationOverlay } from "@/components/navigation-overlay"
 import { siteConfig } from "@/config/site"
 import { brandOverrideCss } from "@/config/brand"
-import { getLocale } from "next-intl/server"
+import { getLocale, getMessages } from "next-intl/server"
 import { NextIntlClientProvider } from "next-intl"
 import { CookieBanner } from "@/components/consent/cookie-banner"
 import { isKitSite } from "@/config/kit"
+import { MESSAGE_SCOPES, pickMessages } from "@/i18n/scopes"
 import "./globals.css"
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] })
@@ -71,8 +72,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             in the dashboard, the admin panel and the sign-in pages can read
             translations too. Those areas are outside the locale prefix and
             always render in the default locale, but their strings still live
-            in the message files rather than in the components. */}
-        <NextIntlClientProvider>
+            in the message files rather than in the components.
+            Each area has its own provider with only the strings its client
+            components read; this one keeps what the root layout, the 404 and
+            the sign-in pages need (src/i18n/scopes.ts). */}
+        <NextIntlClientProvider messages={pickMessages(await getMessages(), MESSAGE_SCOPES.root)}>
           {children}
           {/* Inside the provider: the loader's screen-reader text is translated. */}
           <NavigationOverlay />

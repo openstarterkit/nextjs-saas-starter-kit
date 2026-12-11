@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next"
 import { getAllPosts, getCategories } from "@/lib/blog"
 import { getDocs, translatedLocales } from "@/lib/docs"
+import { getChangelog, latestReleaseDate } from "@/lib/changelog"
 import { routing } from "@/i18n/routing"
 import { localizedPath } from "@/i18n/alternates"
 import { siteConfig } from "@/config/site"
@@ -37,14 +38,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // engines a list of URLs we ask them to ignore only creates noise.
   if (process.env.DEMO_MODE === "true") return []
 
+  // The pages that change when a version ships carry the date of the newest
+  // release in the changelog. Posts keep their own date below; the legal pages
+  // and the tools carry none, rather than a date that says nothing.
+  const released = latestReleaseDate(getChangelog())
+  const fresh = released ? { lastModified: new Date(`${released}T00:00:00Z`) } : {}
+
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${siteConfig.url}/`, changeFrequency: "weekly", priority: 1 },
-    { url: `${siteConfig.url}/pricing`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteConfig.url}/`, ...fresh, changeFrequency: "weekly", priority: 1 },
+    { url: `${siteConfig.url}/pricing`, ...fresh, changeFrequency: "weekly", priority: 0.9 },
     // The index renders from the message files, so it exists in every language
     // that has one.
-    ...localized("/docs", routing.locales, { changeFrequency: "weekly", priority: 0.8 }),
+    ...localized("/docs", routing.locales, { ...fresh, changeFrequency: "weekly", priority: 0.8 }),
     { url: `${siteConfig.url}/blog`, changeFrequency: "weekly", priority: 0.8 },
-    { url: `${siteConfig.url}/changelog`, changeFrequency: "weekly", priority: 0.6 },
+    { url: `${siteConfig.url}/changelog`, ...fresh, changeFrequency: "weekly", priority: 0.6 },
     { url: `${siteConfig.url}/privacy`, changeFrequency: "yearly", priority: 0.2 },
     // The kit's own site sells nothing and has no accounts, so it ships no
     // terms and no separate cookie page: the footer hides both links and the
@@ -60,6 +67,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const docs: MetadataRoute.Sitemap = getDocs().flatMap((doc) =>
     localized(`/docs/${doc.slug}`, translatedLocales(doc.slug), {
+      ...fresh,
       changeFrequency: "weekly",
       priority: 0.7,
     })

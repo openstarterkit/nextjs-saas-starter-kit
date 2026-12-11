@@ -2,7 +2,7 @@
 title: Aggiornare
 description: Prendere una versione nuova del kit senza perdere il proprio lavoro, e sapere prima quanto costa.
 translated_from: upgrading.md
-source_checksum: 5a49deb9d03c
+source_checksum: 3ea3266a01dc
 ---
 
 # Aggiornare
@@ -47,6 +47,27 @@ I conflitti nascono dove hai modificato le stesse righe toccate dalla release. �
 Ogni versione qui sotto elenca, uno per riga, i file dove un merge può andare in conflitto: cerca i tuoi e salta il resto. Un file che non hai mai modificato prende la versione nuova da solo.
 
 Prima di una MAJOR leggi il [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md). Dice cosa si è spostato.
+
+## 2.8.0: una scansione dei segreti in CI, e ogni pagina porta solo i suoi testi
+
+Una MINOR: `git pull`, `npm install`. Niente da migrare, nessuna variabile d'ambiente nuova.
+
+**Se incassi con Stripe**, la versione dell'API ora è `2026-11-18.endive`. Nel pannello di Stripe porta il tuo endpoint webhook alla stessa versione, poi manda un evento di prova con `stripe trigger checkout.session.completed`. I cambiamenti tra le due versioni non toccano quello che il kit usa.
+
+**Se la tua repository è pubblica e hai la configurazione predefinita di CodeQL accesa**, spegnila in Settings, Code security, dopo che il nuovo workflow è girato: GitHub accetta i risultati di uno solo dei due.
+
+**Se hai aggiunto un componente client che legge un namespace tutto suo**, dopo il merge `npm test` te lo indica: aggiungi il namespace alla sua area in `src/i18n/scopes.ts`. Finché non lo fai, la pagina mostra la chiave al posto del testo.
+
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/app/layout.tsx`, `src/app/[locale]/layout.tsx`, `src/app/(dashboard)/layout.tsx` e `src/app/(admin)/layout.tsx` (i provider): ognuno passa i messaggi della sua area, e i layout di dashboard e admin avvolgono il loro albero in un provider proprio. Tieni il tuo markup lì dentro.
+- `src/app/sitemap.ts` (le tue pagine): le pagine del kit hanno un `lastModified`; le tue restano come sono.
+- `src/app/globals.css` (i tuoi stili): una classe `scrollbar-quiet` prima del blocco sul movimento ridotto.
+- `src/components/dashboard/sidebar-nav.tsx` (le tue voci): una classe in più sul `nav`.
+- `src/lib/stripe.ts` (la versione dell'API): tieni la tua solo se l'avevi fissata di proposito, e allinea l'endpoint a quella.
+- `.github/workflows/ci.yml` (la tua CI): un job in più, *Secret scan*.
+- `.gitignore` e `AGENTS.md`: qualche riga in fondo.
+- `package.json` e `package-lock.json` (dipendenze che hai cambiato): tieni le tue, prendi le versioni nuove, poi lancia `npm install`.
 
 ## 2.7.2: il menu del telefono mostra i testi dopo aver ridotto la sidebar
 

@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 const readFileSync = vi.fn()
 vi.mock("node:fs", () => ({ default: { readFileSync: (...args: unknown[]) => readFileSync(...args) } }))
 
-const { getChangelog } = await import("@/lib/changelog")
+const { getChangelog, latestReleaseDate } = await import("@/lib/changelog")
 
 const CHANGELOG = `# Changelog
 
@@ -81,5 +81,22 @@ describe("getChangelog", () => {
     const { intro, releases } = getChangelog()
     expect(releases).toEqual([])
     expect(intro).toBe("Nothing released so far.")
+  })
+})
+
+describe("latestReleaseDate", () => {
+  beforeEach(() => {
+    readFileSync.mockReturnValue(CHANGELOG)
+  })
+
+  // Unreleased sits on top with no date: the freshness the sitemap declares
+  // has to come from the newest version that actually shipped.
+  it("skips Unreleased and returns the newest dated release", () => {
+    expect(latestReleaseDate(getChangelog())).toBe("2026-07-24")
+  })
+
+  it("returns null when nothing has a date yet", () => {
+    readFileSync.mockReturnValue("# Changelog\n\n## [Unreleased]\n\n- Work in progress\n")
+    expect(latestReleaseDate(getChangelog())).toBeNull()
   })
 })

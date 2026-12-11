@@ -1,0 +1,50 @@
+name: Scorecard
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "41 5 * * 1"
+  # Lets the repository settings re-run it after a change to branch protection.
+  branch_protection_rule:
+
+permissions: {}
+
+jobs:
+  analysis:
+    name: Scorecard analysis
+    # OpenSSF Scorecard rates this repository's security practices and, with
+    # publish_results, sends the result to api.scorecard.dev so the README badge
+    # can show it. That is a choice for the kit's own repository to make, not
+    # one a clone should inherit without noticing: anywhere else this job is
+    # skipped. To score your own repository, put its name here.
+    if: github.repository == 'openstarterkit/nextjs-saas-starter-kit'
+    runs-on: ubuntu-latest
+    permissions:
+      # Upload the results to the Security tab.
+      security-events: write
+      # Publish them, through the OIDC token Scorecard verifies.
+      id-token: write
+      contents: read
+      actions: read
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ossf/scorecard-action@23f22cd43608bae7a1f1fa2603d7314dee9538a5 # v2.6.0
+        with:
+          results_file: results.sarif
+          results_format: sarif
+          publish_results: true
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: SARIF file
+          path: results.sarif
+          retention-days: 5
+
+      - uses: github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
+        with:
+          sarif_file: results.sarif

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.7.2-6366f1.svg" /></a>
+  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.8.0-6366f1.svg" /></a>
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
   <a href="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml/badge.svg" /></a>
   <img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-brightgreen.svg" />
@@ -76,7 +76,7 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 | 🌍 | **i18n** | next-intl with a prefix only for non-default locales, per-key fallback to English, `hreflang`, and bilingual Markdown docs with a staleness check |
 | 📨 | **Waitlist & contact** | Double opt-in newsletter waitlist (admin export, Resend sync) and a spam-protected contact form |
 | 🤖 | **AI-ready** | Ships agent instructions for Claude Code, Cursor and Copilot (`AGENTS.md`) so your assistant is productive on day one |
-| ✅ | **CI + security** | GitHub Actions pipeline (lint, tests, build), security headers, per-endpoint rate limiting, password sign-in included (in-memory by default, two optional env vars move it to a shared store), an axe-core accessibility audit against WCAG 2.1 AA across the app, Dependabot with grouped updates |
+| ✅ | **CI + security** | GitHub Actions pipeline (lint, tests, build, secret scan), security headers, per-endpoint rate limiting, password sign-in included (in-memory by default, two optional env vars move it to a shared store), an axe-core accessibility audit against WCAG 2.1 AA across the app, Dependabot with grouped updates |
 
 ---
 
@@ -97,7 +97,7 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 - **Content**: the blog and docs are Markdown files with frontmatter, rendered through [MDX](https://mdxjs.com) with GitHub Flavored Markdown, so publishing a post means adding a file to the repository.
 - **Analytics**: [Vercel Analytics](https://vercel.com/analytics), mounted in the root layout and active on Vercel deployments. Delete the component if you would rather collect nothing.
 - **Tests**: [Vitest](https://vitest.dev) on the pure logic, the health endpoint and the Stripe webhook, and [Playwright](https://playwright.dev) end to end on signup, sign-in, checkout, two-factor and accessibility.
-- **CI**: [GitHub Actions](https://github.com/features/actions) running lint, tests, build and `npm audit` on every push, so a broken or vulnerable commit fails before it reaches you.
+- **CI**: [GitHub Actions](https://github.com/features/actions) running lint, tests, build, `npm audit` and a secret scan on every push, so a broken or vulnerable commit, or one with a key inside, fails before it reaches you.
 
 ### Routes
 
@@ -335,10 +335,10 @@ Coverage of `src/lib`, excluding the thin wrappers around Prisma, Stripe and Res
 
 | | |
 |---|---|
-| Lines | **82%** |
-| Statements | **81%** |
-| Functions | **86%** |
-| Branches | **74%** |
+| Lines | **87%** |
+| Statements | **86%** |
+| Functions | **89%** |
+| Branches | **77%** |
 
 Run `npm run test:coverage` to check those numbers yourself: they are printed by the command, not published to a badge service.
 
@@ -356,7 +356,7 @@ Your environment is validated at boot (`src/instrumentation.ts`): a configuratio
 
 ```bash
 npm run smoke -- https://your-app.com
-npm run smoke -- https://your-app.com --expect-version 2.7.2
+npm run smoke -- https://your-app.com --expect-version 2.8.0
 ```
 
 Checks a running deployment from the outside: `/api/health` (including whether the database has every migration the build ships), home, blog index, feed, a real post, the SEO surfaces, and two routing guards (an unknown path is a 404, `/dashboard` redirects to sign in). With `--expect-version` it also compares the version the site reports with the one you are releasing, which is how you catch a deploy that succeeded while still serving the previous build.
@@ -372,6 +372,8 @@ Patch and minor bumps are **grouped by area** (Next, React, Prisma, UI, everythi
 GitHub Actions versions are checked monthly.
 
 CI runs lint, unit tests, the build and `npm audit --omit=dev --audit-level=high` on every push and pull request to `main`. The audit step is a gate, not a report: a high advisory in a runtime dependency stops the pipeline.
+
+A separate job runs [gitleaks](https://github.com/gitleaks/gitleaks) (MIT) on the files and on every commit the push or pull request adds, so an API key that slipped into a commit fails the build even if a later commit deleted it. The log shows the file and the line, never the key. A value that only looks like a key, such as a placeholder in a test, is allowed on its own line with a `gitleaks:allow` comment. The `.gitignore` also leaves out the machine-local files of common AI coding assistants, which can store the commands you approved, keys included.
 
 ---
 

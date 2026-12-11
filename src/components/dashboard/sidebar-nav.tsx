@@ -96,7 +96,7 @@ export function SidebarNav({
 
   return (
     <>
-      <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+      <nav className="scrollbar-quiet flex-1 space-y-1 overflow-y-auto p-3">
         {menus[variant].map((item) => {
           const Icon = item.icon
           const active = isActive(item)

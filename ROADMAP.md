@@ -13,17 +13,16 @@ OpenStarterKit is **free and open source**, and ships continuously. The kit's co
 - **The docs on pages of their own**, easier to read and to search
 
 ## ⏭️ Next
-- **Next.js 16.5**
+- **The changelog on a page per version**, each one saying what it fixes
 
 ## 🧭 Exploring
-- **Stripe SDK 23**, in a release of its own because it touches billing
 - **End-to-end tests of the main paths** in CI: sign up, sign in, checkout
 - **Problems that come up often** in the [Discussions](https://github.com/openstarterkit/nextjs-saas-starter-kit/discussions) or on [Discord](https://discord.gg/hpbTQ6h3pR)
 
 ## 🎯 Pro & Pro Studio: teams *(paid, available now)*
 The paid tier, built on this kit for products where people work together: teams and invitations, roles, team billing with seats, data that belongs to each team. A one-time purchase with updates for life, and everything that joins the Pro later is included.
 
-**Pro** is for one person and their own products. **Pro Studio** is for an organization, client work included, with up to five people on the repository. See [openstarterkit.dev/pro](https://openstarterkit.dev/pro).
+**Pro** is for one person and their own products. **Pro Studio** is for an organization, client work included, with up to five people on the repository. Both come with email support and the customers' Discord; Pro Studio adds a private channel for your team. See [openstarterkit.dev/pro](https://openstarterkit.dev/pro).
 
 ## 💡 Something missing?
 Tell us in the [Discussions](https://github.com/openstarterkit/nextjs-saas-starter-kit/discussions) or on [Discord](https://discord.gg/hpbTQ6h3pR). Feedback shows us which problems come up most often; what we build ships to everyone, in the kit, and we do not build to order.

@@ -41,6 +41,27 @@ Each version below lists the files where a merge may conflict, one per line: loo
 
 Read the [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md) before a MAJOR. It says what moved.
 
+## 2.8.0: a secret scan in CI, and each page carries only its own strings
+
+A MINOR: `git pull`, `npm install`. Nothing to migrate, no new environment variable.
+
+**If you take payments with Stripe**, the API version is now `2026-11-18.endive`. In the Stripe dashboard, set your webhook endpoint to the same version, then send a test event with `stripe trigger checkout.session.completed`. The changes between the two versions do not touch what the kit uses.
+
+**If your repository is public and CodeQL's default setup is on**, turn it off under Settings, Code security, once the new workflow has run: GitHub accepts results from one of the two.
+
+**If you added a client component that reads a namespace of its own**, `npm test` names it after the merge: add the namespace to its area in `src/i18n/scopes.ts`. Until you do, the page shows the key instead of the text.
+
+**Where a merge may conflict, if you changed these files**
+
+- `src/app/layout.tsx`, `src/app/[locale]/layout.tsx`, `src/app/(dashboard)/layout.tsx` and `src/app/(admin)/layout.tsx` (the providers): each passes its area's messages, and the dashboard and admin layouts wrap their tree in a provider of their own. Keep your markup inside it.
+- `src/app/sitemap.ts` (your pages): the kit's pages carry a `lastModified`; yours stay as they are.
+- `src/app/globals.css` (your styles): a `scrollbar-quiet` class before the reduced motion block.
+- `src/components/dashboard/sidebar-nav.tsx` (your entries): one class more on the `nav`.
+- `src/lib/stripe.ts` (the API version): keep yours only if you pinned one on purpose, and match your endpoint to it.
+- `.github/workflows/ci.yml` (your CI): one more job, *Secret scan*.
+- `.gitignore` and `AGENTS.md`: a few lines at the end.
+- `package.json` and `package-lock.json` (dependencies you changed): keep yours, take the new versions, then run `npm install`.
+
 ## 2.7.2: the phone's menu shows its labels after the sidebar was collapsed
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.
