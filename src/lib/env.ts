@@ -162,4 +162,62 @@ export function validateEnv(source: EnvSource = process.env): void {
   }
 
   parseEnv(source)
+  for (const warning of envWarnings(source)) console.warn(warning)
+}
+
+/** True for an address that only works on the machine running the server. */
+function isLocalAddress(url: string): boolean {
+  let hostname: string
+  try {
+    hostname = new URL(url).hostname
+  } catch {
+    return false
+  }
+  return (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname === "127.0.0.1" ||
+    hostname === "0.0.0.0" ||
+    hostname === "[::1]"
+  )
+}
+
+/**
+ * Configurations that are valid, so they do not stop the boot, but are almost
+ * certainly a mistake on a production deployment. Each one fails silently:
+ * nothing errors, and the first to notice is a customer.
+ *
+ * Warnings, not errors, because each has a legitimate use. `npm start` on your
+ * own machine is a production build on localhost, a staging site runs on Stripe
+ * test keys on purpose, and the kit's own demo (DEMO_MODE="true") does too, so
+ * that one stays quiet there. Never suggest DEMO_MODE to silence a warning: it
+ * turns off sign-up, passwords and 2FA, and lets the demo reset wipe the database.
+ */
+export function envWarnings(source: EnvSource = process.env): string[] {
+  if (source.NODE_ENV !== "production" || source.CI === "true") return []
+  // Vercel builds preview deployments in production mode too. A preview is a
+  // staging copy by definition: test keys and a missing address are expected.
+  if (source.VERCEL_ENV === "preview" || source.VERCEL_ENV === "development") return []
+
+  const warnings: string[] = []
+  const appUrl = source.NEXT_PUBLIC_APP_URL || undefined
+  const deployed = appUrl !== undefined && !isLocalAddress(appUrl)
+
+  if (!deployed) {
+    warnings.push(
+      `[env] NEXT_PUBLIC_APP_URL ${appUrl ? `points to ${appUrl}` : "is not set"} in a production build. ` +
+        "Links in emails and the return from Google or GitHub sign-in would send people to an address that only works on this machine. " +
+        "Set it to your site's address (https://...). Running npm start on your own computer? Then this is expected.",
+    )
+  }
+
+  if (deployed && source.STRIPE_SECRET_KEY?.startsWith("sk_test_") && source.DEMO_MODE !== "true") {
+    warnings.push(
+      `[env] STRIPE_SECRET_KEY is a test key (sk_test_) on ${appUrl}. Checkout works, but nobody is paying: ` +
+        "no card is ever charged. When you go live, switch to the live key (sk_live_) and the webhook secret of a live endpoint. " +
+        "On a staging site this is expected.",
+    )
+  }
+
+  return warnings
 }

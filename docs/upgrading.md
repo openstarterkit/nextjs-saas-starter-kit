@@ -41,6 +41,16 @@ Each version below lists the files where a merge may conflict, one per line: loo
 
 Read the [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md) before a MAJOR. It says what moved.
 
+## 2.8.2: Next.js security fixes, and warnings at boot for local links and Stripe test keys
+
+A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure. **Update soon**: it brings Next.js 16.5.3, with the security fixes of December 15.
+
+**If your production logs now show an `[env]` line**, read it: either `NEXT_PUBLIC_APP_URL` is missing or local, or the live site runs on a Stripe test key. On a staging site the second one is expected.
+
+**Where a merge may conflict, if you changed these files**
+
+- `src/lib/env.ts` (your own variables in the schema): `validateEnv()` now ends by printing the warnings of `envWarnings()`. Keep your variables and take the new lines at the end.
+
 ## 2.8.1: the OpenSSF Scorecard badge in the README
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure.

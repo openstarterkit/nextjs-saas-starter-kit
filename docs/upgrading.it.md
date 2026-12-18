@@ -2,7 +2,7 @@
 title: Aggiornare
 description: Prendere una versione nuova del kit senza perdere il proprio lavoro, e sapere prima quanto costa.
 translated_from: upgrading.md
-source_checksum: dc9a941b990f
+source_checksum: 6b4f841294d0
 ---
 
 # Aggiornare
@@ -47,6 +47,16 @@ I conflitti nascono dove hai modificato le stesse righe toccate dalla release. �
 Ogni versione qui sotto elenca, uno per riga, i file dove un merge può andare in conflitto: cerca i tuoi e salta il resto. Un file che non hai mai modificato prende la versione nuova da solo.
 
 Prima di una MAJOR leggi il [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md). Dice cosa si è spostato.
+
+## 2.8.2: correzioni di sicurezza di Next.js, e avvisi all'avvio per indirizzi locali e chiavi Stripe di test
+
+Una PATCH: `git pull`, `npm install`. Niente da migrare, niente da configurare. **Aggiorna presto**: porta Next.js 16.5.3, con le correzioni di sicurezza del 15 dicembre.
+
+**Se nei log di produzione compare una riga `[env]`**, leggila: o `NEXT_PUBLIC_APP_URL` manca o è locale, o il sito pubblicato usa una chiave Stripe di test. Su un sito di staging la seconda è prevista.
+
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `src/lib/env.ts` (le tue variabili nello schema): `validateEnv()` ora finisce stampando gli avvisi di `envWarnings()`. Tieni le tue variabili e prendi le righe nuove in fondo.
 
 ## 2.8.1: il badge OpenSSF Scorecard nel README
 

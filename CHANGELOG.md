@@ -7,6 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [2.8.2] - 2026-12-18
+
+🔔 **Next.js 16.5.3 with the security fixes of December 15, and a production build that says at boot when its links point to localhost or a live site takes payments with a Stripe test key.** A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure. Update soon: some of the fixes are rated high.
+
+### Security
+
+- **Next.js 16.5.3**, with the fixes of the advisories Next.js published on December 15: five rated high, among them denials of service in image optimization and in streaming route handlers, and three moderate, among them an authorization bypass in the proxy through duplicate query parameters
+
+### Fixed
+
+- **A warning when `NEXT_PUBLIC_APP_URL` is missing or local in a production build.** The site's address then falls back to `http://localhost:3000`, so the links in emails and the return from Google and GitHub sign-in point to the machine that built it. The kit now says so in the logs at boot, and keeps running
+- **A warning when a deployed site uses a Stripe test key.** Checkout works, but nobody is paying. On a staging site the warning says this is expected. Both warnings stay quiet in development, in CI and on Vercel preview deployments
+
+### Changed
+
+- **Dependencies**: Better Auth 1.7.30, Resend 6.43.2, react-hook-form 7.93.0, Playwright 1.66.0 and the patch updates of the same group
+
 ## [2.8.1] - 2026-12-11
 
 🏅 **The README shows the project's OpenSSF Scorecard.** A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure.
@@ -915,6 +932,7 @@ We found it while checking whether the issuer format was worth reporting upstrea
 - Production build: 0 TypeScript errors, 0 ESLint errors, 14 routes
 - Stack chosen best-of-breed with **no vendor lock-in**: every component is swappable
 
+[2.8.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.2
 [2.8.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.1
 [2.8.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.0
 [2.7.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.7.2

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest"
-import { parseEnv, validateEnv } from "@/lib/env"
+import { envWarnings, parseEnv, validateEnv } from "@/lib/env"
 
 const DB = "postgresql://user:pass@localhost:5432/db"
 const base = (extra: Record<string, string> = {}) =>
@@ -179,5 +179,79 @@ describe("validateEnv", () => {
     expect(() =>
       validateEnv({ NODE_ENV: "development", STRIPE_SECRET_KEY: "sk_test_x" }),
     ).toThrow(/STRIPE_WEBHOOK_SECRET/)
+  })
+})
+
+/**
+ * Two production mistakes that are valid configuration, so they cannot stop
+ * the boot, and that fail silently: links pointing to localhost, and a live
+ * site taking test payments. They are reported once, at boot.
+ */
+describe("envWarnings", () => {
+  const live = (extra: Record<string, string> = {}) =>
+    base({ NODE_ENV: "production", AUTH_SECRET: "s", NEXT_PUBLIC_APP_URL: "https://example.com", ...extra })
+  const stripe = { STRIPE_SECRET_KEY: "sk_test_x", STRIPE_WEBHOOK_SECRET: "whsec_x" }
+
+  it("says nothing outside production", () => {
+    expect(envWarnings(base({ NODE_ENV: "development" }))).toEqual([])
+    expect(envWarnings(base({ NODE_ENV: "development", ...stripe }))).toEqual([])
+  })
+
+  it("says nothing for a production deployment with its own address and live keys", () => {
+    expect(envWarnings(live({ STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_x" }))).toEqual([])
+  })
+
+  it("warns when the app address is missing in production, because links would fall back to localhost", () => {
+    const warnings = envWarnings(live({ NEXT_PUBLIC_APP_URL: "" }))
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).toMatch(/NEXT_PUBLIC_APP_URL is not set/)
+  })
+
+  it("warns when the app address points to this machine in production", () => {
+    for (const url of ["http://localhost:3000", "http://127.0.0.1:3000", "http://app.localhost", "http://0.0.0.0:3000"]) {
+      const warnings = envWarnings(live({ NEXT_PUBLIC_APP_URL: url }))
+      expect(warnings).toHaveLength(1)
+      expect(warnings[0]).toContain(url)
+    }
+  })
+
+  it("warns when a deployed site takes payments with a Stripe test key", () => {
+    const warnings = envWarnings(live(stripe))
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).toMatch(/test key/)
+    expect(warnings[0]).toMatch(/nobody is paying/)
+  })
+
+  it("lets a demo on test keys on purpose silence the Stripe warning", () => {
+    expect(envWarnings(live({ ...stripe, DEMO_MODE: "true" }))).toEqual([])
+  })
+
+  it("does not warn about test keys on localhost, where npm start runs a production build", () => {
+    const warnings = envWarnings(live({ ...stripe, NEXT_PUBLIC_APP_URL: "http://localhost:3000" }))
+    expect(warnings).toHaveLength(1)
+    expect(warnings[0]).not.toMatch(/test key/)
+  })
+
+  it("stays quiet on Vercel preview deployments, which are staging copies built in production mode", () => {
+    for (const VERCEL_ENV of ["preview", "development"]) {
+      expect(envWarnings({ NODE_ENV: "production", VERCEL_ENV, ...stripe })).toEqual([])
+      expect(envWarnings(live({ ...stripe, VERCEL_ENV }))).toEqual([])
+    }
+  })
+
+  it("still warns on Vercel production deployments", () => {
+    expect(envWarnings(live({ ...stripe, VERCEL_ENV: "production" }))).toHaveLength(1)
+  })
+
+  it("stays quiet in CI, where production builds run on localhost by design", () => {
+    expect(envWarnings(live({ CI: "true", NEXT_PUBLIC_APP_URL: "" }))).toEqual([])
+  })
+
+  it("is printed at boot by validateEnv, without stopping it", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+    expect(() => validateEnv(live(stripe))).not.toThrow()
+    expect(warn).toHaveBeenCalledOnce()
+    expect(String(warn.mock.calls[0][0])).toMatch(/sk_test_/)
+    warn.mockRestore()
   })
 })
