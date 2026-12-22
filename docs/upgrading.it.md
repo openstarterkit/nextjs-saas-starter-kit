@@ -2,7 +2,7 @@
 title: Aggiornare
 description: Prendere una versione nuova del kit senza perdere il proprio lavoro, e sapere prima quanto costa.
 translated_from: upgrading.md
-source_checksum: 6b4f841294d0
+source_checksum: a6965df124bb
 ---
 
 # Aggiornare
@@ -47,6 +47,20 @@ I conflitti nascono dove hai modificato le stesse righe toccate dalla release. �
 Ogni versione qui sotto elenca, uno per riga, i file dove un merge può andare in conflitto: cerca i tuoi e salta il resto. Un file che non hai mai modificato prende la versione nuova da solo.
 
 Prima di una MAJOR leggi il [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md). Dice cosa si è spostato.
+
+## 2.9.0: comandi brevi per tipi e database, e la versione di dicembre dell'API di Stripe
+
+Una MINOR: `git pull`, `npm install`. Niente da migrare, nessuna variabile d'ambiente nuova.
+
+**Se incassi con Stripe**, la versione dell'API ora è `2026-12-16.endive`. Nel pannello di Stripe porta il tuo endpoint webhook alla stessa versione, poi manda un evento di prova con `stripe trigger checkout.session.completed`. Fra le due versioni Stripe ha solo aggiunto cose nuove, e niente di quello che il kit usa è cambiato.
+
+**Se lanci i test end-to-end**, installa una volta il browser nuovo di Playwright: `npx playwright install chromium`.
+
+**Dove un merge potrebbe andare in conflitto, se hai modificato questi file**
+
+- `package.json` (i tuoi script): quattro nuovi, `typecheck`, `db:migrate`, `db:generate` e `db:studio`. Se hai già uno script con uno di questi nomi, tieni il tuo.
+- `src/lib/stripe.ts` (il tuo client Stripe): solo la riga di `apiVersion`. Prendi quella nuova, o con Stripe 23.4 il controllo dei tipi fallisce.
+- `README.md` e `AGENTS.md` (i tuoi testi): tieni i tuoi.
 
 ## 2.8.2: correzioni di sicurezza di Next.js, e avvisi all'avvio per indirizzi locali e chiavi Stripe di test
 

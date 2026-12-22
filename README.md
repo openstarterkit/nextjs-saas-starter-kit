@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.8.2-6366f1.svg" /></a>
+  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.9.0-6366f1.svg" /></a>
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
   <a href="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/openstarterkit/nextjs-saas-starter-kit"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/openstarterkit/nextjs-saas-starter-kit/badge" /></a>
@@ -301,6 +301,17 @@ prisma/
 └── seed-demo.ts           # Sample data for a public demo
 ```
 
+### Everyday commands
+
+```bash
+npm run typecheck     # TypeScript errors, without waiting for a build
+npm run db:migrate    # apply the migrations in the repository to your database
+npm run db:generate   # regenerate the Prisma client after a schema change
+npm run db:studio     # browse and edit your data
+```
+
+`db:migrate` runs `prisma migrate deploy`: it applies the migrations that are there and never resets the database. To write a new one after changing `prisma/schema.prisma`, run `npx prisma migrate dev` against a development database.
+
 ---
 
 ## 🧪 Tests
@@ -357,7 +368,7 @@ Your environment is validated at boot (`src/instrumentation.ts`): a configuratio
 
 ```bash
 npm run smoke -- https://your-app.com
-npm run smoke -- https://your-app.com --expect-version 2.8.2
+npm run smoke -- https://your-app.com --expect-version 2.9.0
 ```
 
 Checks a running deployment from the outside: `/api/health` (including whether the database has every migration the build ships), home, blog index, feed, a real post, the SEO surfaces, and two routing guards (an unknown path is a 404, `/dashboard` redirects to sign in). With `--expect-version` it also compares the version the site reports with the one you are releasing, which is how you catch a deploy that succeeded while still serving the previous build.
@@ -413,6 +424,7 @@ OpenStarterKit ships continuously and stays free: pull `main` for updates. **Pro
 
 - 📍 [ROADMAP.md](./ROADMAP.md): where it's heading
 - 📝 [CHANGELOG.md](./CHANGELOG.md): what shipped
+- 💬 Questions and feedback: [Discussions](https://github.com/openstarterkit/nextjs-saas-starter-kit/discussions) or [Discord](https://discord.gg/hpbTQ6h3pR)
 
 Every release is tagged, so **Watch → Custom → Releases** on the repository tells you when one lands without subscribing to every commit and issue.
 

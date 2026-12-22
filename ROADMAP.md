@@ -9,7 +9,6 @@ OpenStarterKit is **free and open source**, and ships continuously. The kit's co
 ---
 
 ## 🔨 Now
-- **Local email with SMTP and Mailpit**: see every email the app sends while you develop, with no account to create
 - **The docs on pages of their own**, easier to read and to search
 
 ## ⏭️ Next

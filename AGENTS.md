@@ -66,7 +66,7 @@ loops goes in as an animated WebP; an `.mp4` gets player controls on the site
 and shows broken on GitHub. Add `file.dark.webp` next to an image for dark
 mode. See `src/components/docs/doc-media.tsx`.
 
-Before calling work finished: `npx tsc --noEmit`, `npm run lint`, `npm test`.
+Before calling work finished: `npm run typecheck`, `npm run lint`, `npm test`.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

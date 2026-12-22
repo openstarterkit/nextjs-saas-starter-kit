@@ -7,6 +7,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [2.9.0] - 2026-12-22
+
+🧰 **Shorter commands for the types and the database, and Stripe's December API version.** A MINOR: `git pull`, `npm install`. Nothing to migrate. If you take payments, the Stripe API version changed: [Upgrading](./docs/upgrading.md) has the one check to make.
+
+### Added
+
+- **`npm run typecheck`** finds the TypeScript errors without waiting for a build
+- **`npm run db:migrate`, `db:generate` and `db:studio`**, short names for the Prisma commands. `db:migrate` applies the migrations in the repository and never resets the database. The `npx prisma` commands in the guides work as before
+- **Where to ask**, in the README: Discussions and Discord
+
+### Changed
+
+- **Stripe 23.4, API version `2026-12-16.endive`.** The webhook endpoint in your Stripe dashboard should use the same version: [Upgrading](./docs/upgrading.md)
+- **Dependencies**: Better Auth 1.7.31, next-intl 4.17.4, Resend 6.49.0, @hookform/resolvers 7.0.22, tw-animate-css 1.5.0, Playwright 1.66.1, the latest Radix primitives and lucide-react. The end-to-end tests need Playwright's new browser: `npx playwright install chromium`
+
 ## [2.8.2] - 2026-12-18
 
 🔔 **Next.js 16.5.3 with the security fixes of December 15, and a production build that says at boot when its links point to localhost or a live site takes payments with a Stripe test key.** A PATCH: `git pull`, `npm install`. Nothing to migrate and nothing to configure. Update soon: some of the fixes are rated high.
@@ -932,6 +947,7 @@ We found it while checking whether the issuer format was worth reporting upstrea
 - Production build: 0 TypeScript errors, 0 ESLint errors, 14 routes
 - Stack chosen best-of-breed with **no vendor lock-in**: every component is swappable
 
+[2.9.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.9.0
 [2.8.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.2
 [2.8.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.1
 [2.8.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.0

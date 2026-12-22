@@ -41,6 +41,20 @@ Each version below lists the files where a merge may conflict, one per line: loo
 
 Read the [CHANGELOG](https://github.com/openstarterkit/nextjs-saas-starter-kit/blob/main/CHANGELOG.md) before a MAJOR. It says what moved.
 
+## 2.9.0: short commands for types and database, and Stripe's December API version
+
+A MINOR: `git pull`, `npm install`. Nothing to migrate, no new environment variable.
+
+**If you take payments with Stripe**, the API version is now `2026-12-16.endive`. In the Stripe dashboard, set your webhook endpoint to the same version, then send a test event with `stripe trigger checkout.session.completed`. Stripe only added to the API between the two versions, and nothing the kit uses changed.
+
+**If you run the end-to-end tests**, install Playwright's new browser once: `npx playwright install chromium`.
+
+**Where a merge may conflict, if you changed these files**
+
+- `package.json` (your own scripts): four new ones, `typecheck`, `db:migrate`, `db:generate` and `db:studio`. If you already have a script with one of these names, keep yours.
+- `src/lib/stripe.ts` (your Stripe client): only the `apiVersion` line. Take the new one, or the type check fails with Stripe 23.4.
+- `README.md` and `AGENTS.md` (your own text): keep yours.
+
 ## 2.8.2: Next.js security fixes, and warnings at boot for local links and Stripe test keys
 
 A PATCH: `git pull`, `npm install`. Nothing to migrate, nothing to configure. **Update soon**: it brings Next.js 16.5.3, with the security fixes of December 15.
