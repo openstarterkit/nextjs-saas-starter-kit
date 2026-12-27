@@ -15,7 +15,7 @@ export function GET(): Response {
   const repo = siteConfig.links.github
 
   const docs = getDocs().map(
-    (d) => `- [${d.title}](${base}/docs/${d.slug}): ${d.description}`,
+    (d) => `- [${d.title}](${base}/docs/${d.slug}.md): ${d.description}`,
   ).join("\n")
 
   const categories = getCategories()
@@ -44,6 +44,8 @@ ${
   }
 
 ## Documentation
+Each guide is a Markdown file. Without the .md, the same address is the page.
+
 ${docs}
 
 ## Product
@@ -60,9 +62,14 @@ ${categories}
 ## Optional
 ${posts}
 - [Privacy policy](${base}/privacy): How user data is handled.
-- [Terms of service](${base}/terms): Terms that govern use of the site.
+${
+    // The kit's own site has neither page: see the footer.
+    isKitSite
+      ? ""
+      : `- [Terms of service](${base}/terms): Terms that govern use of the site.
 - [Cookie policy](${base}/cookies): Cookies used by the site.
 `
+  }`
 
   return new Response(body, {
     headers: {

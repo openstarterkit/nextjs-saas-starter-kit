@@ -9,13 +9,9 @@ OpenStarterKit is **free and open source**, and ships continuously. The kit's co
 ---
 
 ## 🔨 Now
-- **The docs on pages of their own**, easier to read and to search
-
-## ⏭️ Next
-- **The changelog on a page per version**, each one saying what it fixes
+- **End-to-end tests of the main paths** in CI: sign up, sign in, checkout
 
 ## 🧭 Exploring
-- **End-to-end tests of the main paths** in CI: sign up, sign in, checkout
 - **Problems that come up often** in the [Discussions](https://github.com/openstarterkit/nextjs-saas-starter-kit/discussions) or on [Discord](https://discord.gg/hpbTQ6h3pR)
 
 ## 🎯 Pro & Pro Studio: teams *(paid, available now)*

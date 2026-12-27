@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import matter from "gray-matter"
 import { isKitSite } from "@/config/kit"
+import { pageOf } from "@/lib/pagination"
 
 /**
  * File-based blog: every .mdx (or .md) file in content/blog/ is a post.
@@ -182,8 +183,6 @@ export type Paginated = { posts: Post[]; page: number; totalPages: number }
  */
 export function paginate(posts: Post[], page: number): Paginated {
   const perPage = POSTS_PER_PAGE > 0 ? POSTS_PER_PAGE : posts.length || 1
-  const totalPages = Math.max(1, Math.ceil(posts.length / perPage))
-  const current = Math.min(Math.max(1, page), totalPages)
-  const start = (current - 1) * perPage
-  return { posts: posts.slice(start, start + perPage), page: current, totalPages }
+  const { items, ...rest } = pageOf(posts, page, perPage)
+  return { posts: items, ...rest }
 }

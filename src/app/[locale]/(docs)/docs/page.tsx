@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server"
 import type { Metadata } from "next"
-import { getDocs } from "@/lib/docs"
-import { Link } from "@/i18n/navigation"
+import { DocsIndex } from "@/components/docs/docs-index"
 import { routing } from "@/i18n/routing"
 import { localeAlternates } from "@/i18n/alternates"
 import { siteConfig } from "@/config/site"
@@ -57,20 +56,7 @@ export default async function DocsIndexPage() {
         })}
       </p>
 
-      <div className="mt-8 grid gap-4 sm:grid-cols-2">
-        {getDocs(locale).map((d) => (
-          <Link
-            key={d.slug}
-            href={`/docs/${d.slug}`}
-            className="group rounded-2xl border border-border bg-card p-5 transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-soft"
-          >
-            <h2 className="font-semibold text-foreground transition-colors group-hover:text-primary">
-              {d.title}
-            </h2>
-            <p className="mt-1 text-sm text-muted-foreground">{d.description}</p>
-          </Link>
-        ))}
-      </div>
+      <DocsIndex locale={locale} />
     </div>
   )
 }

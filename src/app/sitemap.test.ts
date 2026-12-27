@@ -26,6 +26,14 @@ describe("sitemap lastModified", () => {
     for (const d of docs) expect(d.lastModified).toEqual(new Date(`${released}T00:00:00Z`))
   })
 
+  it("lists every dated release at its own address, with its own date", () => {
+    const dated = getChangelog().releases.filter((r) => r.date)
+    expect(dated.length).toBeGreaterThan(1)
+    for (const r of dated) {
+      expect(byPath(`/changelog/${r.slug}`)?.lastModified).toEqual(new Date(`${r.date}T00:00:00Z`))
+    }
+  })
+
   it("leaves the privacy page without a date it could not back up", () => {
     expect(byPath("/privacy")?.lastModified).toBeUndefined()
   })

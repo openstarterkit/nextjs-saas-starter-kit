@@ -3,6 +3,7 @@ import path from "node:path"
 import matter from "gray-matter"
 import { isKitSite } from "@/config/kit"
 import { routing } from "@/i18n/routing"
+import { extractToc } from "@/lib/toc"
 
 // Slug e outline vivono in @/lib/toc perche li usa anche il blog. Ri-esportati
 // qui perche le pagine dei docs li importano da questo modulo.
@@ -41,6 +42,23 @@ export type DocEntry = {
   title: string
   description: string
   /**
+   * The heading this page sits under in the sidebar and in the index, in the
+   * language of the file. Optional: without one the page is listed on its own.
+   */
+  group?: string
+  /**
+   * What the group covers, for its card in the index. Read from the first page
+   * of the group, whose own description stands in when it is missing.
+   */
+  groupDescription?: string
+  /**
+   * Slug of the page this one is a detail of. It stays out of the reading
+   * order and closes with a link back: the versions in Upgrading are listed
+   * newest first and taken oldest first, so a "next" there would point the
+   * wrong way.
+   */
+  parent?: string
+  /**
    * Absolute path of the Markdown file to render: the translation when there
    * is one for the requested locale, otherwise the English source.
    */
@@ -58,72 +76,238 @@ export type DocEntry = {
 const KIT_DOCS_DIR = path.join(process.cwd(), "docs")
 const PRODUCT_DOCS_DIR = path.join(process.cwd(), "content", "docs")
 
-/** Setup manual, in reading order. Only used when KIT_SITE="true". */
-const KIT_DOCS: DocEntry[] = [
+/**
+ * Setup manual, in reading order, by group. Only used when KIT_SITE="true".
+ *
+ * The first guide of a group is its overview: it keeps a heading for every
+ * topic that has a page of its own, with a link to it. The address of a guide
+ * is its file name, whatever the group, so moving one never breaks a link.
+ */
+const KIT_GUIDES: {
+  group: string
+  groupDescription: string
+  guides: { slug: string; title: string; description: string; parent?: string }[]
+}[] = [
   {
-    slug: "getting-started",
-    title: "Getting started",
-    description: "From git clone to a running app in about 5 minutes.",
-    file: "getting-started.md",
+    group: "Get started",
+    groupDescription: "From git clone to a running app in about five minutes, and what to do when something does not work.",
+    guides: [
+      {
+        slug: "getting-started",
+        title: "Getting started",
+        description: "From git clone to a running app in about 5 minutes.",
+      },
+      {
+        slug: "troubleshooting",
+        title: "Troubleshooting",
+        description: "The problems that come up most, what causes each one and how to fix it.",
+      },
+    ],
   },
   {
-    slug: "configuration",
-    title: "Configuration",
-    description: "Every env var explained: database, OAuth, Stripe, email, branding.",
-    file: "configuration.md",
+    group: "Configuration",
+    groupDescription: "Every environment variable explained, your own brand and colours, and a cookie banner if you need one.",
+    guides: [
+      {
+        slug: "configuration",
+        title: "Configuration",
+        description: "Every env var explained: database, OAuth, Stripe, email, branding.",
+      },
+      {
+        slug: "branding-and-seo",
+        title: "Branding and SEO",
+        description: "Your name, colours and logo, and what search engines read from the app.",
+      },
+      {
+        slug: "cookie-consent",
+        title: "Cookie consent",
+        description: "When you need a banner, how to turn it on, and what it does.",
+      },
+    ],
   },
   {
-    slug: "authentication",
-    title: "Authentication",
-    description: "OAuth, magic link, email + password, reset and account linking.",
-    file: "authentication.md",
+    group: "Authentication",
+    groupDescription: "Google, GitHub, magic link and password sign-in, two-factor codes, sessions and rate limits.",
+    guides: [
+      {
+        slug: "authentication",
+        title: "Authentication",
+        description: "Magic link, email and password, sessions, and changing an email address.",
+      },
+      {
+        slug: "oauth-providers",
+        title: "OAuth providers",
+        description: "Set up Google and GitHub sign-in, or add another provider.",
+      },
+      {
+        slug: "two-factor",
+        title: "Two-factor authentication",
+        description: "Codes from an authenticator app, backup codes, and letting somebody back in.",
+      },
+      {
+        slug: "account-linking",
+        title: "Account linking",
+        description: "One user with several ways to sign in, and when linking is refused.",
+      },
+      {
+        slug: "rate-limiting",
+        title: "Rate limiting",
+        description: "What the limits protect, and how to share them between instances.",
+      },
+    ],
   },
   {
-    slug: "billing",
-    title: "Billing & payments",
-    description: "Subscriptions, one-time payments, usage-based billing and entitlements.",
-    file: "billing.md",
+    group: "Billing",
+    groupDescription: "Subscriptions, trials, one-time and usage-based payments, tax, and Stripe webhooks.",
+    guides: [
+      {
+        slug: "billing",
+        title: "Billing & payments",
+        description: "The data model, subscriptions, tiers, and what a user has paid for.",
+      },
+      {
+        slug: "trials-and-promotions",
+        title: "Trials and promotion codes",
+        description: "Free days once per customer, and discount codes at checkout.",
+      },
+      {
+        slug: "one-time-payments",
+        title: "One-time payments",
+        description: "Lifetime plans, delayed payment methods and refunds.",
+      },
+      {
+        slug: "usage-based-billing",
+        title: "Usage-based billing",
+        description: "Charge for what is used, with a Stripe meter and one helper.",
+      },
+      {
+        slug: "invoices-and-tax",
+        title: "Invoices and tax",
+        description: "The invoice list, and Stripe Tax with the setup it needs first.",
+      },
+      {
+        slug: "stripe-webhooks",
+        title: "Stripe webhooks",
+        description: "The events to select, local testing, and the production endpoint.",
+      },
+    ],
   },
   {
-    slug: "blog",
-    title: "Blog & content",
-    description: "File-based MDX blog with categories, RSS and per-post SEO.",
-    file: "blog.md",
+    group: "Content and email",
+    groupDescription: "The blog and its covers, the newsletter, and sending email through Resend or your own provider.",
+    guides: [
+      {
+        slug: "blog",
+        title: "Blog & content",
+        description: "File-based MDX blog with categories, RSS and per-post SEO.",
+      },
+      {
+        slug: "blog-covers",
+        title: "Blog covers",
+        description: "Covers that follow your colours, or your own artwork.",
+      },
+      {
+        slug: "newsletter",
+        title: "Newsletter & waitlist",
+        description: "Double opt-in mailing list, consent record, Resend sync and admin export.",
+      },
+      {
+        slug: "email",
+        title: "Email",
+        description: "Resend by default, the DNS records, and what to do when an email does not arrive.",
+      },
+      {
+        slug: "email-providers",
+        title: "Your own email provider",
+        description: "Send through SMTP, Postmark, SES or any provider with an API.",
+      },
+    ],
   },
   {
-    slug: "newsletter",
-    title: "Newsletter & waitlist",
-    description: "Double opt-in mailing list, consent record, Resend sync and admin export.",
-    file: "newsletter.md",
+    group: "Languages",
+    groupDescription: "Add a language or ship in one, and keep the translated guides up to date.",
+    guides: [
+      {
+        slug: "i18n",
+        title: "Languages",
+        description: "Add a language, or ship in one, and the checks that catch a missing key.",
+      },
+      {
+        slug: "translate-the-docs",
+        title: "Translate the docs",
+        description: "A translated guide beside its source, and the check that says when it is stale.",
+      },
+    ],
   },
   {
-    slug: "email",
-    title: "Email",
-    description: "Resend by default, or bring your own provider: SMTP, Postmark, SES.",
-    file: "email.md",
+    group: "Going to production",
+    groupDescription: "Deploy to Vercel or your own server, run the migrations safely, and open a public demo.",
+    guides: [
+      {
+        slug: "deployment",
+        title: "Deployment",
+        description: "Ship to Vercel: production env, first deploy, going admin.",
+      },
+      {
+        slug: "database-migrations",
+        title: "Database migrations",
+        description: "Apply them to the right database, and check before and after.",
+      },
+      {
+        slug: "self-hosting",
+        title: "Self-hosting",
+        description: "Docker, a VPS or any Node host instead of Vercel.",
+      },
+      {
+        slug: "public-demo",
+        title: "A public demo",
+        description: "A second instance anybody can try without an account.",
+      },
+    ],
   },
   {
-    slug: "i18n",
-    title: "Languages",
-    description: "Add a language, translate the docs, and the checks that catch a stale one.",
-    file: "i18n.md",
+    group: "Upgrading",
+    groupDescription: "Take a newer version without losing your work, and know in advance what it asks of you.",
+    guides: [
+      {
+        slug: "upgrading",
+        title: "Upgrading",
+        description: "Take a newer version without losing your work, and know the cost in advance.",
+      },
+      {
+        slug: "upgrading-2-3",
+        parent: "upgrading",
+        title: "Upgrading to 2.3",
+        description: "Billing depth, your own email provider, a check before every migration.",
+      },
+      {
+        slug: "upgrading-2-2",
+        parent: "upgrading",
+        title: "Upgrading to 2.2",
+        description: "Two-factor authentication, and nothing you have to decide.",
+      },
+      {
+        slug: "upgrading-2-1",
+        parent: "upgrading",
+        title: "Upgrading to 2.1",
+        description: "The account table realigns with Better Auth 1.7.3.",
+      },
+      {
+        slug: "upgrading-2-0",
+        parent: "upgrading",
+        title: "Upgrading to 2.0",
+        description: "From Auth.js to Better Auth: read it before you merge.",
+      },
+    ],
   },
-  {
-    slug: "deployment",
-    title: "Deployment",
-    description: "Ship to Vercel: production env, migrations, webhooks, going admin.",
-    file: "deployment.md",
-  },
-  {
-    slug: "upgrading",
-    title: "Upgrading",
-    description: "Take a newer version without losing your work, and know the cost in advance.",
-    file: "upgrading.md",
-  },
-].map((d) => {
-  const file = path.join(KIT_DOCS_DIR, d.file)
-  return { ...d, file, source: file, locale: routing.defaultLocale }
-})
+]
+
+const KIT_DOCS: DocEntry[] = KIT_GUIDES.flatMap(({ group, groupDescription, guides }) =>
+  guides.map((guide, i) => {
+    const file = path.join(KIT_DOCS_DIR, `${guide.slug}.md`)
+    return { ...guide, group, ...(i === 0 ? { groupDescription } : {}), file, source: file, locale: routing.defaultLocale }
+  })
+)
 
 /** `getting-started.md` in locale `it` → `getting-started.it.md`. */
 function variantPath(source: string, locale: string): string {
@@ -138,7 +322,9 @@ function isTranslation(file: string): boolean {
 /**
  * Your product docs, read from content/docs/. Frontmatter carries `title`,
  * `description` and `order` (the position in the sidebar; ties fall back to
- * filename order).
+ * filename order), and an optional `group`: pages that share one are listed
+ * together under it, where the first of them comes. That first page can carry
+ * a `group_description` for the card of the group in the index.
  */
 function loadProductDocs(): DocEntry[] {
   if (!fs.existsSync(PRODUCT_DOCS_DIR)) return []
@@ -157,6 +343,8 @@ function loadProductDocs(): DocEntry[] {
       slug: file.replace(/\.md$/, ""),
       title: String(data.title),
       description: String(data.description),
+      group: data.group ? String(data.group) : undefined,
+      groupDescription: data.group_description ? String(data.group_description) : undefined,
       file: full,
       source: full,
       locale: routing.defaultLocale,
@@ -168,6 +356,8 @@ function loadProductDocs(): DocEntry[] {
     slug: e.slug,
     title: e.title,
     description: e.description,
+    group: e.group,
+    groupDescription: e.groupDescription,
     file: e.file,
     source: e.source,
     locale: e.locale,
@@ -198,6 +388,8 @@ function translated(entry: DocEntry, locale: string): DocEntry {
     locale,
     title: data.title ? String(data.title) : entry.title,
     description: data.description ? String(data.description) : entry.description,
+    group: data.group ? String(data.group) : entry.group,
+    groupDescription: data.group_description ? String(data.group_description) : entry.groupDescription,
   }
 }
 
@@ -214,8 +406,63 @@ export function getDocs(locale: string = routing.defaultLocale): DocEntry[] {
   return docs
 }
 
+export type DocGroup = {
+  /** Undefined for pages that declare no group: they are listed bare. */
+  label?: string
+  docs: DocEntry[]
+}
+
+/**
+ * The same index, gathered by group for the sidebar and the overview.
+ *
+ * Pages are gathered by the group their English source declares, and only the
+ * label is translated. Grouping by the translated label instead would split a
+ * group in two the day one of its pages is translated and the next is not.
+ */
+export function getDocGroups(locale?: string): DocGroup[] {
+  const groups: (DocGroup & { key?: string })[] = []
+  const source = getSourceDocs()
+  getDocs(locale).forEach((doc, i) => {
+    const key = source[i].group
+    let group = key ? groups.find((g) => g.key === key) : groups.at(-1)
+    if (!group || group.key !== key) {
+      group = { key, label: key, docs: [] }
+      groups.push(group)
+    }
+    if (doc.group && doc.group !== key) group.label = doc.group
+    group.docs.push(doc)
+  })
+  return groups.map(({ label, docs }) => ({ label, docs }))
+}
+
 export function getDoc(slug: string, locale?: string): DocEntry | undefined {
   return getDocs(locale).find((d) => d.slug === slug)
+}
+
+/**
+ * Where the guides tell how to take a version: the section whose heading
+ * starts with its number, `## 2.9.0: ...`, or `## 2.0: ...` for 2.0.0.
+ */
+export function getUpgradeNotes(version: string): string | undefined {
+  const numbers = [version, version.replace(/\.0$/, "")]
+  for (const doc of getSourceDocs()) {
+    const heading = extractToc(getDocContent(doc)).find(
+      (item) => item.depth === 2 && numbers.some((n) => item.text.startsWith(`${n}:`))
+    )
+    if (heading) return `/docs/${doc.slug}#${heading.slug}`
+  }
+}
+
+/** What a page closes with: its neighbours in reading order, or the way back. */
+export function getDocPager(
+  slug: string,
+  locale?: string
+): { parent?: DocEntry; previous?: DocEntry; next?: DocEntry } {
+  const parent = getDoc(slug, locale)?.parent
+  if (parent) return { parent: getDoc(parent, locale) }
+  const pages = getDocs(locale).filter((d) => !d.parent)
+  const i = pages.findIndex((d) => d.slug === slug)
+  return i === -1 ? {} : { previous: pages[i - 1], next: pages[i + 1] }
 }
 
 /**

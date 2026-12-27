@@ -7,6 +7,31 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ---
 
+## [2.10.0] - 2026-12-27
+
+🔎 **Search with Ctrl+K, docs that are easier to read, and a page for every release.** The manual goes from ten long guides to thirty-two pages in eight groups, in English and Italian. A MINOR: `git pull`, `npm install`. Nothing to migrate and nothing to configure. If you edited the guides in `docs/`, [Upgrading](./docs/upgrading.md) says what to keep.
+
+### Added
+
+- **Search in the docs, the changelog and the blog**, with Ctrl+K or ⌘K. It opens the section that matches, works from the keyboard alone, and searches the docs in the language you are reading. The index is built with your site and downloaded only when the search is needed: no library and no external service
+- **A page for every release**, such as `/changelog/2-9-0`, with a link to its notes in Upgrading and to the releases before and after it. The changelog itself shows ten releases at a time, in full, and every release is in the sitemap. It works the same on your own `content/changelog.md`
+- **Every guide as Markdown**: add `.md` to its address, as in `/docs/billing.md`. `llms.txt` links to these copies, so an AI assistant reads the text without the page around it. Search engines are told not to index them
+- **Groups in your own docs.** Give the pages in `content/docs/` the same `group` in their frontmatter and they are listed together, in the menu and on the overview. `group_description` on the first page of a group fills its card
+- **Previous and next** at the end of every guide
+
+### Changed
+
+- **The manual is split by topic.** The ten guides keep their addresses and open each topic; the details, such as Stripe webhooks, two-factor authentication or self-hosting, have pages of their own
+- **The docs overview shows a card for each group**, with an icon and what it covers
+- **The docs end with a footer of one line**: copyright, legal links and the badge. The rest of the site keeps the full footer
+- **Dependencies**: react-hook-form 7.94.0 and Resend 6.50.0
+
+### Fixed
+
+- **Code in the text no longer breaks in the middle**, as `?sslmode=require` did after its question mark: in the docs, the changelog and the blog it moves to the next line whole, unless it is longer than the line
+- **The thin scrollbar in the dashboard's menu never showed in Chrome.** It now appears while the pointer is on the menu, as 2.8.0 said it would
+- **The notes of 2.8.0 and 2.9.0 on Stripe** asked you to move your webhook endpoint to the new API version. Stripe does not allow that on an existing endpoint, and yours keeps working as it is: [Stripe webhooks](./docs/stripe-webhooks.md) says how to replace it if you want the two to match
+
 ## [2.9.0] - 2026-12-22
 
 🧰 **Shorter commands for the types and the database, and Stripe's December API version.** A MINOR: `git pull`, `npm install`. Nothing to migrate. If you take payments, the Stripe API version changed: [Upgrading](./docs/upgrading.md) has the one check to make.
@@ -19,7 +44,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 
 ### Changed
 
-- **Stripe 23.4, API version `2026-12-16.endive`.** The webhook endpoint in your Stripe dashboard should use the same version: [Upgrading](./docs/upgrading.md)
+- **Stripe 23.4, API version `2026-12-16.endive`.** The webhook endpoint you already have keeps working: [Upgrading](./docs/upgrading.md)
 - **Dependencies**: Better Auth 1.7.31, next-intl 4.17.4, Resend 6.49.0, @hookform/resolvers 7.0.22, tw-animate-css 1.5.0, Playwright 1.66.1, the latest Radix primitives and lucide-react. The end-to-end tests need Playwright's new browser: `npx playwright install chromium`
 
 ## [2.8.2] - 2026-12-18
@@ -67,7 +92,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and this 
 ### Changed
 
 - **Each part of the app sends the browser only the strings it uses.** The public pages carried the whole message file twice and the dashboard once; now each area carries its own namespaces, listed in `src/i18n/scopes.ts`. On a clone in English, a public page goes from about 71 KB of messages to about 4, the dashboard from about 35 to 8. A test follows the imports from every page to every client component and fails, naming the file, when a component reads a namespace its area does not have
-- **Stripe 23, API version `2026-11-18.endive`.** The webhook endpoint in your Stripe dashboard should use the same version: [Upgrading](./docs/upgrading.md)
+- **Stripe 23, API version `2026-11-18.endive`.** The webhook endpoint you already have keeps working: [Upgrading](./docs/upgrading.md)
 - **A thin scrollbar in the dashboard's menu**, 4px, visible only while the pointer is on the menu
 - **Dependencies**: Next.js 16.5.1, next-intl 4.17.2, @hookform/resolvers 7, the latest Radix primitives and lucide-react
 
@@ -947,6 +972,7 @@ We found it while checking whether the issuer format was worth reporting upstrea
 - Production build: 0 TypeScript errors, 0 ESLint errors, 14 routes
 - Stack chosen best-of-breed with **no vendor lock-in**: every component is swappable
 
+[2.10.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.10.0
 [2.9.0]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.9.0
 [2.8.2]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.2
 [2.8.1]: https://github.com/openstarterkit/nextjs-saas-starter-kit/releases/tag/v2.8.1

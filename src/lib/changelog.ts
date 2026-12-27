@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import path from "node:path"
 import { isKitSite } from "@/config/kit"
+import { pageOf } from "@/lib/pagination"
 
 export type ChangelogRelease = {
   version: string
@@ -8,6 +9,20 @@ export type ChangelogRelease = {
   date: string | null
   /** Markdown body of the release section. */
   body: string
+  /** Address of the release: `/changelog/2-9-0`. */
+  slug: string
+  /**
+   * The release in one plain sentence, from the bold one its body opens with:
+   * `🔔 **Archiving, and a faster dashboard.** The rest of the paragraph.`
+   * An entry that opens differently is titled with its version.
+   */
+  title: string
+  /** The emoji before that sentence, shown next to the title. */
+  icon?: string
+  /** Markdown of the rest of that first paragraph. */
+  summary: string
+  /** Markdown of everything after it, the lists of what changed. */
+  details: string
 }
 
 export type Changelog = {
@@ -60,14 +75,54 @@ export function getChangelog(): Changelog {
   const releases: ChangelogRelease[] = matches.map((m, i) => {
     const start = m.index + m[0].length
     const end = i + 1 < matches.length ? matches[i + 1].index : content.length
+    const body = content.slice(start, end).trim()
     return {
       version: m[1],
       date: m[2] ?? null,
-      body: content.slice(start, end).trim(),
+      body,
+      slug: m[1].toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      ...splitBody(body, m[1]),
     }
   })
 
   return { intro, releases }
+}
+
+/** The opening paragraph, when it starts with a bold sentence, and the rest. */
+function splitBody(body: string, version: string): Pick<ChangelogRelease, "title" | "icon" | "summary" | "details"> {
+  // One word may come before the bold sentence: the emoji of the entry.
+  const lead = /^(?:([^\s#*-]+) )?\*\*([^\n]+?)\*\*[ \t]*([^\n]*)/.exec(body)
+  if (!lead) return { title: `Version ${version}`, summary: "", details: body }
+  return {
+    title: lead[2].replace(/`/g, "").replace(/\.$/, ""),
+    icon: lead[1],
+    summary: lead[3].trim(),
+    details: body.slice(lead[0].length).trim(),
+  }
+}
+
+export const RELEASES_PER_PAGE = 10
+
+export function releasePages(releases: ChangelogRelease[], page: number) {
+  return pageOf(releases, page, RELEASES_PER_PAGE)
+}
+
+/** One release by its address, with the ones before and after it. */
+export function getRelease(
+  slug: string
+): { release: ChangelogRelease; older?: ChangelogRelease; newer?: ChangelogRelease } | undefined {
+  const { releases } = getChangelog()
+  const i = releases.findIndex((r) => r.slug === slug)
+  return i === -1 ? undefined : { release: releases[i], older: releases[i + 1], newer: releases[i - 1] }
+}
+
+/** Plain text for the meta description: the summary, cut at a whole word. */
+export function releaseDescription(release: ChangelogRelease, max = 160): string {
+  const text = (release.summary || release.title)
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[*`]/g, "")
+  if (text.length <= max) return text
+  return `${text.slice(0, max).replace(/\s+\S*$/, "")}…`
 }
 
 /**

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.9.0-6366f1.svg" /></a>
+  <a href="./CHANGELOG.md"><img alt="Version" src="https://img.shields.io/badge/version-2.10.0-6366f1.svg" /></a>
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg" /></a>
   <a href="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/openstarterkit/nextjs-saas-starter-kit/actions/workflows/ci.yml/badge.svg" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/openstarterkit/nextjs-saas-starter-kit"><img alt="OpenSSF Scorecard" src="https://api.scorecard.dev/projects/github.com/openstarterkit/nextjs-saas-starter-kit/badge" /></a>
@@ -73,6 +73,7 @@ Most SaaS boilerplates either cost a few hundred dollars or ship as a barebones 
 | 🧱 | **Landing page** | Hero, Features, Pricing and FAQ sections ready to edit |
 | 🕹️ | **Demo mode** | Ship a public demo of your product: `DEMO_MODE="true"` gives one-click explore accounts, disabled writes and checkout, and a seeded dataset you can reset |
 | ✍️ | **Blog & content** | File-based MDX blog with categories and an RSS feed: write a Markdown file, commit, publish |
+| 📚 | **Docs with search** | Markdown guides in groups, Ctrl+K through the docs, the changelog and the blog with no external service, and a Markdown copy of each guide for AI assistants |
 | 🔎 | **SEO** | Sitemap, robots, dynamic Open Graph images and Article JSON-LD out of the box |
 | 🌍 | **i18n** | next-intl with a prefix only for non-default locales, per-key fallback to English, `hreflang`, and bilingual Markdown docs with a staleness check |
 | 📨 | **Waitlist & contact** | Double opt-in newsletter waitlist (admin export, Resend sync) and a spam-protected contact form |
@@ -234,7 +235,7 @@ Find your user in the `User` table and set `role` to `ADMIN`. You'll then see th
 The kit ships **brand-neutral**: a placeholder name and a black + grayscale theme, a blank canvas you make yours. Everything (metadata, navbar, footer, emails, legal pages, Open Graph images) reads from a single source, so you can rebrand two ways:
 
 - **From config**: `src/config/site.ts` (name, tagline, description, links), `src/components/logo.tsx` (the logo mark), and the color tokens in `src/app/globals.css`.
-- **From env**: set the `NEXT_PUBLIC_BRAND_*` variables (name, tagline, logo accent, colors) and the app rebrands with no code changes. The gradient, glow and Open Graph images follow your accent automatically. See [Configuration](./docs/configuration.md#branding--theming).
+- **From env**: set the `NEXT_PUBLIC_BRAND_*` variables (name, tagline, logo accent, colors) and the app rebrands with no code changes. The gradient, glow and Open Graph images follow your accent automatically. See [Configuration](./docs/branding-and-seo.md#branding--theming).
 
 Change those, replace the landing copy, and the kit is fully yours. The only intentional exception is the optional ["Built with" badge](#%EF%B8%8F-attribution--the-badge), which credits the kit itself. The **code is MIT**: use it for anything, no strings attached.
 
@@ -280,7 +281,7 @@ src/
 │   ├── billing/           # Stripe billing components
 │   ├── dashboard/         # Dashboard-specific components
 │   ├── settings/          # Two-factor card, active sessions, sign-in methods
-│   ├── docs/ · blog/      # Docs and blog components
+│   ├── docs/ · blog/ · changelog/ · search/   # The public content and its search
 │   └── admin/             # Admin components
 ├── i18n/                  # Locales and routing (next-intl)
 ├── locales/               # Message files (en.json, it.json)
@@ -337,6 +338,7 @@ Playwright on the flows that cost something when they break:
 - **Starting a checkout**: billing page reachable, anonymous requests bounced, handoff to Stripe returns a real Stripe URL.
 - **The whole two-factor chain**: enable it, sign out, sign back in with a code, then with a backup code. The test computes the TOTP itself, so it runs with nobody in front of it.
 - **The dashboard's navigation at three widths**: the full-screen menu on a phone, the sidebar with its icons only from 640px, open from 700px.
+- **The site search**: opened, moved through and closed from the keyboard.
 - **Accessibility**: axe-core against WCAG 2.1 AA on the public pages, an error state and the signed-in pages, each measured at its full height so contrast below the first screen is judged too, failing on serious and critical findings.
 
 Deliberately not part of `npm test` or CI: these need a database and a browser binary, and a clone should not have to install either to run the unit suite. Chromium only, because three engines mean three downloads and three times the flakes.
@@ -347,10 +349,10 @@ Coverage of `src/lib`, excluding the thin wrappers around Prisma, Stripe and Res
 
 | | |
 |---|---|
-| Lines | **87%** |
-| Statements | **86%** |
-| Functions | **89%** |
-| Branches | **78%** |
+| Lines | **91%** |
+| Statements | **89%** |
+| Functions | **92%** |
+| Branches | **83%** |
 
 Run `npm run test:coverage` to check those numbers yourself: they are printed by the command, not published to a badge service.
 
@@ -368,7 +370,7 @@ Your environment is validated at boot (`src/instrumentation.ts`): a configuratio
 
 ```bash
 npm run smoke -- https://your-app.com
-npm run smoke -- https://your-app.com --expect-version 2.9.0
+npm run smoke -- https://your-app.com --expect-version 2.10.0
 ```
 
 Checks a running deployment from the outside: `/api/health` (including whether the database has every migration the build ships), home, blog index, feed, a real post, the SEO surfaces, and two routing guards (an unknown path is a 404, `/dashboard` redirects to sign in). With `--expect-version` it also compares the version the site reports with the one you are releasing, which is how you catch a deploy that succeeded while still serving the previous build.

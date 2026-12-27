@@ -5,6 +5,7 @@ import { notFound } from "next/navigation"
 import { getTranslations } from "next-intl/server"
 import { MDXRemote } from "next-mdx-remote/rsc"
 import remarkGfm from "remark-gfm"
+import { remarkWholeCode } from "@/lib/remark-whole-code"
 import { rehypeShikiPlugin } from "@/lib/shiki"
 import { CodeBlock } from "@/components/blog/code-block"
 import { getAllPosts, getPost, categorySlug, formatPostDate } from "@/lib/blog"
@@ -224,7 +225,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <MDXRemote
             source={post.content}
             components={mdxComponents}
-            options={{ mdxOptions: { remarkPlugins: [remarkGfm], rehypePlugins: [rehypeShikiPlugin] } }}
+            options={{ mdxOptions: { remarkPlugins: [remarkGfm, remarkWholeCode], rehypePlugins: [rehypeShikiPlugin] } }}
           />
         </article>
         </div>

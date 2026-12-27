@@ -46,7 +46,12 @@ const UNLOCALIZED = [
   "/opengraph-image",
   // Share images of pages under [locale], served at their own address.
   "/og",
+  // The text behind the site search, one file per index.
+  "/search-index",
 ]
+
+/** `/docs/billing.md` or `/it/docs/billing.md`. A language that does not exist gets the route's 404. */
+const DOC_MARKDOWN = /^(?:\/([^/]+))?\/docs\/([^/]+)\.md$/
 
 /**
  * Private surfaces, matched by prefix. Anything not listed here falls through
@@ -84,6 +89,13 @@ const AUTH_ROUTES = ["/login", "/signup", "/2fa"]
 // time on each one: on Vercel that was most of a small site's CPU.
 export default async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
+
+  // A guide as Markdown, /docs/billing.md: see src/app/docs-markdown.
+  const guide = DOC_MARKDOWN.exec(pathname)
+  if (guide) {
+    const [, locale = routing.defaultLocale, slug] = guide
+    return NextResponse.rewrite(new URL(`/docs-markdown/${locale}/${slug}`, req.nextUrl))
+  }
 
   const isAuthRoute = AUTH_ROUTES.some((r) => pathname.startsWith(r))
   const isAdminRoute = ADMIN_ROUTES.some((r) => pathname.startsWith(r))

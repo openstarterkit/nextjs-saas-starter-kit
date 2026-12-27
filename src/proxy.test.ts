@@ -74,3 +74,16 @@ describe("proxy: the redirects are unchanged", () => {
     expect(res.headers.get("x-intl")).toBe("1")
   })
 })
+
+describe("a guide as Markdown", () => {
+  it("goes to the route that writes it, in the language of the address", async () => {
+    const res = await run("/it/docs/billing.md")
+    expect(new URL(res.headers.get("x-middleware-rewrite")!).pathname).toBe("/docs-markdown/it/billing")
+    expect(getSession).not.toHaveBeenCalled()
+  })
+
+  it("leaves the page of the same guide to the locale handling", async () => {
+    const res = await run("/docs/billing")
+    expect(res.headers.get("x-middleware-rewrite") ?? "").not.toContain("docs-markdown")
+  })
+})

@@ -13,6 +13,7 @@ import { GithubIcon } from "@/components/icons/github"
 import { siteConfig } from "@/config/site"
 import { isKitSite } from "@/config/kit"
 import { NavbarWrapper } from "@/components/landing/navbar-wrapper"
+import { SiteSearch } from "@/components/search/site-search"
 import { UserMenu } from "@/components/dashboard/user-menu"
 
 export async function Navbar() {
@@ -37,6 +38,8 @@ export async function Navbar() {
 
   return (
     <NavbarWrapper>
+      {/* Draws nothing until it is opened. */}
+      <SiteSearch />
       <div className="mx-auto flex h-14 max-w-[68.5rem] items-center justify-between gap-4 rounded-full border border-border bg-background/70 px-5 shadow-soft backdrop-blur-xl supports-[backdrop-filter]:bg-background/60">
         <LogoLink className="flex items-center gap-2">
           {/* On the kit's site the dark mark gets the hairline ring of the Demo menu's

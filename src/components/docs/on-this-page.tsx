@@ -14,8 +14,11 @@ import type { TocItem } from "@/lib/toc"
  * scroll box lives here rather than in the page so both callers get the same
  * behaviour, and so the effect below can find it without reaching upwards
  * through markup it does not own.
+ *
+ * `hint` goes on after the text and is cut where the column ends: the title
+ * of a release, after its version.
  */
-export function OnThisPage({ items }: { items: TocItem[] }) {
+export function OnThisPage({ items }: { items: (TocItem & { hint?: string })[] }) {
   const t = useTranslations("docs")
   const [active, setActive] = useState<string>(items[0]?.slug ?? "")
   const boxRef = useRef<HTMLDivElement>(null)
@@ -79,7 +82,7 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
       */}
       <div
         ref={boxRef}
-        className="max-h-[calc(100dvh-var(--header-h,4.5rem)-8rem)] overflow-y-auto 2xl:max-h-[calc(100dvh/1.12-var(--header-h,4.5rem)-8rem)] overscroll-contain pr-3 [scrollbar-gutter:stable] [scrollbar-width:thin] [scrollbar-color:var(--color-border)_transparent]"
+        className="scrollbar-quiet max-h-[calc(100dvh-var(--header-h,4.5rem)-8rem)] overflow-y-auto 2xl:max-h-[calc(100dvh/1.12-var(--header-h,4.5rem)-8rem)] overscroll-contain pr-3 [scrollbar-gutter:stable]"
       >
         <ul className="space-y-1 text-sm">
           {items.map((item) => (
@@ -87,6 +90,7 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
               <a
                 href={`#${item.slug}`}
                 data-slug={item.slug}
+                title={item.hint}
                 className={cn(
                   "block py-1 transition-colors",
                   active === item.slug
@@ -94,7 +98,14 @@ export function OnThisPage({ items }: { items: TocItem[] }) {
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                {item.text}
+                {item.hint ? (
+                  <span className="flex items-baseline gap-2">
+                    <span className="shrink-0">{item.text}</span>
+                    <span className="truncate text-xs font-normal text-muted-foreground">{item.hint}</span>
+                  </span>
+                ) : (
+                  item.text
+                )}
               </a>
             </li>
           ))}

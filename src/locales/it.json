@@ -4,6 +4,10 @@
     "sectionLabel": "Documentazione",
     "overview": "Panoramica",
     "contents": "Indice",
+    "pager": "Pagina precedente e successiva",
+    "previous": "Precedente",
+    "next": "Successiva",
+    "backTo": "Torna a",
     "needHelp": "Serve aiuto?",
     "askOnDiscord": "Chiedi su Discord",
     "orWord": "oppure",
@@ -17,6 +21,17 @@
       "intro": "Guide per sfruttare al meglio <site></site>. Ognuna è un file Markdown in <code>content/docs/</code>, quindi la documentazione viaggia e cambia insieme alla tua app.",
       "metaDescription": "Guide per {site}, scritte come file Markdown che viaggiano e cambiano insieme all'app."
     }
+  },
+  "search": {
+    "field": "Cerca",
+    "docs": "Cerca nelle guide",
+    "updates": "Cerca in changelog e blog",
+    "hint": "Scrivi per cercare, spostati con le frecce, apri con Invio.",
+    "suggested": "Da dove iniziare",
+    "loading": "Caricamento…",
+    "failed": "La ricerca non si è caricata. Chiudila e riprova.",
+    "empty": "Nessun risultato per «{query}»",
+    "count": "{count, plural, one {# risultato} other {# risultati}}"
   },
   "language": {
     "label": "Cambia lingua",

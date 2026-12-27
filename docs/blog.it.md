@@ -1,8 +1,10 @@
 ---
 title: Blog e contenuti
 description: Blog MDX su file, con categorie, feed RSS e SEO per ogni articolo.
+group: Contenuti ed email
+group_description: Il blog e le sue copertine, la newsletter, e l'invio delle email con Resend o con il tuo provider.
 translated_from: blog.md
-source_checksum: bd7438b96816
+source_checksum: c232cac1db11
 ---
 
 # Blog e contenuti
@@ -29,27 +31,7 @@ I campi obbligatori del frontmatter sono `title`, `description`, `date` e `categ
 
 ## Immagini di copertina
 
-Aggiungi un `cover`, se vuoi:
-
-```mdx
-cover: "/blog/covers/mio-articolo.svg"
-```
-
-Compare come miniatura nell'indice del blog e come banner in cima all'articolo. Gli articoli senza `cover` rendono benissimo come solo testo.
-
-Gli articoli di esempio portano copertine vettoriali che prendono il tuo colore d'accento. I sorgenti vivono in `content/blog/covers/*.svg`, disegnati in grigi neutri con due segnaposto, `__ACCENT_1__` e `__ACCENT_2__`, e una route li riempie col tuo marchio prima di servirli sotto `/blog/covers/`. Quindi il kit arriva in scala di grigi, e impostando `NEXT_PUBLIC_BRAND_PRIMARY` (più `_2`) le ridipinge tutte insieme, senza un file da ridisegnare. Pesano poche centinaia di byte l'una, restano nitide su qualsiasi schermo e non hanno licenze.
-
-Preferisci disegni tuoi? Metti un file in `public/blog/covers/` e punta `cover` lì: un file statico vince sulla route, quindi fotografie e PNG esportati funzionano esattamente come prima.
-
-### Prima di sostituirle con immagini generate
-
-Le copertine incluse sono forme vettoriali astratte: nessuna persona, nessun luogo, niente di fotorealistico. Vale la pena pensarci prima di rimpiazzarle con l'output di un modello di immagini.
-
-Dal 2 agosto 2026 l'AI Act europeo chiede a chi pubblica contenuti generati o manipolati dall'intelligenza artificiale, di un certo tipo, di dichiararlo. La norma riguarda i contenuti che somigliano a persone, oggetti o luoghi reali e che passerebbero per autentici, quindi la geometria astratta ne resta fuori e queste copertine non pongono alcuna domanda. Un'immagine generata fotorealistica può invece rientrarci, e ciò che conta è **quando** l'immagine è stata generata, quindi tutto quello che produci da qui in avanti merita un secondo sguardo.
-
-Non è un motivo per evitare le immagini generate e non è un parere legale. È un avviso: quella scelta porta con sé una domanda che le copertine incluse non hanno, e la domanda diventa tua nel momento in cui pubblichi. Se preferisci non avercela, tieni le copertine vettoriali o usa fotografie tue.
-
-Nota che questo non c'entra con l'anteprima social: ogni articolo riceve comunque un'immagine Open Graph generata al volo per quando il link viene condiviso, che abbia una copertina o no.
+Aggiungi un `cover` facoltativo al frontmatter. Come le copertine di esempio prendono i tuoi colori, e come usare le tue: [Copertine del blog](./blog-covers.md).
 
 ## Categorie
 
@@ -65,7 +47,7 @@ Il feed è generato dallo stesso frontmatter e servito su `/blog/rss.xml`. È di
 
 ## SEO
 
-Ogni articolo imposta i propri metadati, un indirizzo canonico, i tag Open Graph e un blocco JSON-LD `Article`, e riceve un'immagine Open Graph resa al volo (vedi `src/app/[locale]/(public)/blog/[slug]/opengraph-image.tsx`). Gli articoli finiscono in `sitemap.xml` automaticamente.
+Ogni articolo imposta i propri metadati, un indirizzo canonico, i tag Open Graph e un blocco JSON-LD `Article`, e riceve un'immagine Open Graph resa al volo (vedi `src/app/og/blog/[slug]/route.tsx`). Gli articoli finiscono in `sitemap.xml` automaticamente.
 
 ### Dichiarare che un articolo è stato rivisto
 

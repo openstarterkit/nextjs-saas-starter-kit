@@ -1,6 +1,7 @@
 ---
 title: Newsletter e waitlist
 description: Lista con doppio opt-in, registro del consenso, sincronizzazione con Resend ed export dall'amministrazione.
+group: Contenuti ed email
 translated_from: newsletter.md
 source_checksum: 5602aa64d1ed
 ---

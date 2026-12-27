@@ -1,19 +1,17 @@
 import { Navbar } from "@/components/landing/navbar"
-import { Footer } from "@/components/landing/footer"
+import { DocsFooter } from "@/components/docs/docs-footer"
 import { BackToTop } from "@/components/landing/back-to-top"
 import { DemoBanner } from "@/components/landing/demo-banner"
 import { StickyHeader } from "@/components/landing/sticky-header"
 
 /**
- * Shell for the guide pages.
+ * Shell of the documentation, the overview and the guides alike.
  *
- * Identical to the `(public)` one, footer included: the docs index sits in
- * that group and so had the site footer, while every guide ended on a bare
- * page. The two groups exist to give the index the marketing footer and the
- * guides a wider column, not to give them different endings.
+ * The `(public)` one with a footer of one line in place of the full one: that
+ * is the only reason the docs have a group of their own.
  *
  * The 12% zoom from 2xl up is the same too. Without it, opening a guide from
- * the index shrank the whole page, menu included, as if the browser had zoomed
+ * the home shrank the whole page, menu included, as if the browser had zoomed
  * out.
  */
 export default function DocsRootLayout({ children }: { children: React.ReactNode }) {
@@ -24,7 +22,7 @@ export default function DocsRootLayout({ children }: { children: React.ReactNode
         <Navbar />
       </StickyHeader>
       <main className="flex-1">{children}</main>
-      <Footer />
+      <DocsFooter />
       <BackToTop />
     </div>
   )

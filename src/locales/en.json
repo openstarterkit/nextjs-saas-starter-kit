@@ -965,7 +965,14 @@
   "changelog": {
     "title": "Changelog",
     "latest": "Latest",
-    "unreleased": "Unreleased"
+    "unreleased": "Unreleased",
+    "newer": "Newer",
+    "older": "Older",
+    "pagination": "Changelog pages",
+    "page": "Page",
+    "pager": "Older and newer releases",
+    "upgradeTitle": "Upgrading to {version}",
+    "upgradeBody": "The steps, and the files where a merge may conflict."
   },
   "contact": {
     "title": "Get in touch",
@@ -1014,6 +1021,10 @@
     "sectionLabel": "Documentation",
     "overview": "Overview",
     "contents": "Contents",
+    "pager": "Previous and next page",
+    "previous": "Previous",
+    "next": "Next",
+    "backTo": "Back to",
     "needHelp": "Need help?",
     "askOnDiscord": "Ask on Discord",
     "orWord": "or",
@@ -1027,6 +1038,17 @@
       "intro": "Guides for getting the most out of <site></site>. Each one is a Markdown file in <code>content/docs/</code>, so your documentation ships and versions with your app.",
       "metaDescription": "Guides for {site}, written as Markdown files that ship and version with the app."
     }
+  },
+  "search": {
+    "field": "Search",
+    "docs": "Search the docs",
+    "updates": "Search changelog and blog",
+    "hint": "Type to search, move with the arrow keys, open with Enter.",
+    "suggested": "Start here",
+    "loading": "Loading…",
+    "failed": "The search could not load. Close it and try again.",
+    "empty": "Nothing found for “{query}”",
+    "count": "{count, plural, one {# result} other {# results}}"
   },
   "language": {
     "label": "Change language",

@@ -37,6 +37,24 @@ describe("the repository CHANGELOG", () => {
     expect(changelog.releases[0].version).toBe(pkg.version)
   })
 
+  // The title of a release's page is the bold sentence its entry opens with.
+  it("opens every release with the sentence that titles its page", () => {
+    for (const r of changelog.releases) {
+      expect(r.title, `${r.version} does not open with a bold sentence`).not.toBe(`Version ${r.version}`)
+    }
+    expect(new Set(changelog.releases.map((r) => r.slug)).size).toBe(changelog.releases.length)
+  })
+
+  it("links a release to its section in the upgrading guides", async () => {
+    const { getUpgradeNotes } = await import("@/lib/docs")
+    expect(getUpgradeNotes("2.9.0")).toMatch(/^\/docs\/upgrading#290-/)
+    // Written as "2.0:" in the guide, for the version 2.0.0.
+    expect(getUpgradeNotes("2.0.0")).toMatch(/^\/docs\/upgrading-2-0#20-/)
+    expect(getUpgradeNotes("1.0.0")).toBeUndefined()
+    const latest = changelog.releases[0].version
+    expect(getUpgradeNotes(latest), `${latest} has no section in Upgrading`).toBeTruthy()
+  })
+
   it("gives every release a date and a body", () => {
     for (const r of changelog.releases) {
       expect(r.date, `${r.version} has no date`).toBeTruthy()

@@ -1,0 +1,240 @@
+# Upgrading to 2.0
+
+How to take a version, and what its number promises, is in [Upgrading](./upgrading.md). Take the versions in order, oldest first.
+
+## 2.0.2: repairing the OAuth issuer
+
+**Read this if you migrated to 2.0 and your users sign in with Google, Apple,
+Facebook or LINE.** If you only use GitHub, a password or a magic link, nothing
+here affects you and the migration in this release finds nothing to do.
+
+### What was wrong
+
+The 2.0 migration gave every OAuth account an issuer of `local:oauth:<provider>`.
+That is the value Better Auth builds for a provider that declares no issuer of
+its own. OpenID Connect providers do declare one, so the correct value for a
+Google account is `https://accounts.google.com`. GitHub declares nothing, so
+`local:oauth:github` was right all along.
+
+Better Auth finds an account by the pair `(issuer, accountId)` and does not fall
+back to `providerId`, so a Google row written by the 2.0 migration is never
+found at sign in.
+
+### Why that locks people out
+
+The obvious guess is that the user gets a second account. That is not what
+happens to most of them. Better Auth would link the unrecognised sign in to the
+existing user by email, but that path is refused when the local user's
+`emailVerified` is false, which is the default (`accountLinking.requireLocalEmailVerified`).
+The 2.0 migration derives `emailVerified` from whether the Auth.js timestamp was
+set, and Auth.js leaves it null for most accounts created through OAuth. Those
+users get `account not linked` and cannot sign in at all.
+
+### What to do about the issuer
+
+Take the release and run the migration. It is a new file rather than a fix to
+the 2.0 one, because an applied migration is never run again: editing the 2.0
+file would repair nobody who had already migrated, which is everybody this
+affects.
+
+```bash
+git fetch upstream --tags
+git merge v2.0.2
+npm install
+npx prisma migrate deploy
+```
+
+Then check the result against what the library would actually look up:
+
+```bash
+npm run check:deploy
+```
+
+The check is read only. In 2.0.2 it was a separate script, `scripts/verify-auth-migration.mjs`, that compared the issuer each configured provider declares
+with what was stored, and listed every row that would not be found, rather than
+comparing your database against a value typed into the script. That distinction
+is the reason the original mistake survived our own checks: a check that compares
+your data with your own assumption can only confirm the assumption.
+
+**Since 2.1.0 it checks something else**, because Better Auth removed the column
+and with it the two helpers the script read. If you are running 2.1.0 or later
+you cannot verify a 2.0.2 repair with it any more, and you do not need to: the
+2.1.0 migration removes the column those values lived in. Go to
+[2.1.0](./upgrading-2-1.md#210-the-account-table-realigns-with-better-auth-173) and take that
+instead.
+
+Your users' `emailVerified` stays as it is, and that is correct. Once the issuer
+is right, the pair `(issuer, accountId)` finds the account directly and the
+email linking path is never reached, so there is nothing to repair by hand. The
+first successful sign in sets `emailVerified` back to true on its own, from what
+the provider reports.
+
+### If the migration stops with an error
+
+Cognito, Microsoft Entra ID and Paybin also declare an issuer, but theirs is
+built from your own configuration or from the token: the region and user pool,
+the `iss` claim, the `issuer` option. No file shipped with the kit can know
+which value is right for your installation, so the migration stops instead of
+writing a plausible one.
+
+Repair those rows by hand, inside a transaction, then run the migration again:
+
+```sql
+UPDATE "Account"
+   SET "issuer" = 'https://the-issuer-your-provider-actually-uses'
+ WHERE "providerId" = 'your-provider-id'
+   AND "issuer" = 'local:oauth:your-provider-id';
+```
+
+The value to write is the one your provider puts in the `iss` claim of its ID
+token. For Cognito it is `https://cognito-idp.<region>.amazonaws.com/<userPoolId>`.
+
+If a user already signed in successfully after 2.0, they have two rows: the
+migrated one and the one Better Auth created. Delete the migrated one rather
+than updating it, or it collides with the unique index on `(issuer, accountId)`.
+The migration does this for the providers it repairs.
+
+### Providers added through generic-oauth
+
+A provider you added yourself has an id the migration cannot classify, so it is
+left untouched and named in a notice. Most such providers use the fallback and
+are already correct.
+
+**You will not see that notice.** We checked: with a GitHub account in the
+database, the migration raises it and the Prisma CLI prints nothing at all. The
+same is true of the plain OAuth providers the migration deliberately skips, so a
+silent run is the normal outcome and not a sign that everything was classified.
+
+Run `npm run check:deploy` after the migration. On 2.0.x the script it replaced read your
+config and reported what the migration could not decide, and it was the only thing
+that would tell you. From 2.1.0 the column is gone and the check answers a
+different question, so on that version there is nothing here left to classify.
+
+## 2.0: the authentication library changed
+
+Version 2.0 replaces Auth.js with Better Auth. It is the only thing that release
+contains: no new features, nothing else to review.
+
+**The boundary held.** Everything that reads the signed-in user still goes
+through one module, and it still returns the same five fields:
+
+```ts
+import { getCurrentUser, requireUser } from "@/lib/auth"
+
+const user = await getCurrentUser()   // the user, or null
+const user = await requireUser()      // the user, or a redirect to sign-in
+```
+
+Changing library touched seven files in the kit, and they are exactly the ones
+1.7 named in advance: the two sign-in actions, the login page, the route
+handler, the middleware, the config and the boundary itself. **If your own code
+reads the session through the boundary, it needs no changes at all.** If it
+imports `auth()` from `@/auth` directly, those are the places to rewrite.
+
+### Everyone is signed out
+
+Read this one first. Session tokens belong to the library that issued them, so
+**every active session ends the moment you deploy**. Your users are not locked
+out, they are logged out: they sign in again and everything is where they left
+it. Pick your moment accordingly.
+
+### The database migration
+
+The release ships a migration. It moves data, it is not a rename, and one of the
+moves fails silently if it does not happen: **passwords move out of
+`User.passwordHash` and into a row of `Account`**. Miss it and the database
+stays valid, nothing errors, and every user with a password simply cannot sign
+in any more.
+
+So count, before and after. Not as ceremony: as the only signal you get.
+
+```sql
+-- BEFORE the migration
+SELECT count(*) FROM "User" WHERE "passwordHash" IS NOT NULL;
+
+-- AFTER the migration
+SELECT count(*) FROM "Account" WHERE "providerId" = 'credential';
+```
+
+**The two numbers must match.** If they do not, stop and restore: do not deploy
+the application on top of a database that half moved.
+
+The migration runs inside a transaction, so a failure leaves your database
+exactly as it was. That is deliberate. Prisma does not wrap migration files in
+one by default, and a half applied migration of this kind is worse than one that
+fails cleanly, because no version of the app can talk to the result.
+
+Rehearse it on a copy with real data in it first. A migration tried against a
+freshly seeded database passes every time, because a clean seed never produces
+the rows that break it: the user with no name, the account whose token expiry is
+an integer, the magic link user with no account row at all.
+
+### What else the migration does
+
+| Change | What it means for your data |
+|--------|------------------------------|
+| `emailVerified` becomes a boolean | A user who had a verification date is now `true`. The date itself is gone. |
+| `name` becomes required | Users without one get the local part of their email. Empty strings are treated as missing, since they satisfy the constraint while still showing a blank name. |
+| `Account` is rebuilt | Renamed columns, plus a new unique key on `issuer` and `accountId`. |
+| `Session` is rebuilt | The kit used JWT sessions, so this table was empty and there is nothing to carry over. Sessions are database rows now. |
+| `VerificationToken` becomes `Verification` | Single primary key, `token` renamed to `value`. |
+| `PasswordResetToken` is dropped | Reset tokens live in `Verification` now. Anyone holding an unused reset link needs a new one. |
+
+**If you wrote your own migration instead**, two details are worth having,
+because the Auth.js migration guide documents neither and both fail quietly:
+
+1. **The `issuer` of an OAuth account is not the provider name, and it is not
+   the same for every provider.** The guide shows `local:credential` for
+   passwords and stops there. `local:oauth:<provider>` is what the library
+   builds for a provider that declares no issuer of its own, so it is right for
+   GitHub and wrong for Google, whose issuer is `https://accounts.google.com`.
+   Get it wrong and existing accounts are not recognised at the next sign in.
+   Read [2.0.2](#202-repairing-the-oauth-issuer) above: the kit shipped this
+   mistake in 2.0 and repairs it there, and the same section explains how to
+   check your own rows instead of trusting a value written by hand.
+2. **`expires_at` is a conversion, not a rename.** It held unix seconds as an
+   integer; `accessTokenExpiresAt` is a timestamp. Rename it and every OAuth
+   token in your table reads as having expired in 1970.
+
+### Things that no longer exist
+
+If you used any of these directly, they are gone and this is what replaces them:
+
+| Removed | Replacement |
+|---------|-------------|
+| `User.sessionVersion` | Sessions are rows. Revoking one is deleting it. |
+| `src/lib/session.ts` | Same, plus `session.cookieCache` in `src/auth.ts`. |
+| `PasswordResetToken` and its helpers | `auth.api.requestPasswordReset` and `auth.api.resetPassword`. |
+| `SessionProvider` in the root layout | Not needed. The client reads the session without a provider. |
+| `next-auth`, `@auth/prisma-adapter` | `better-auth`, `@better-auth/prisma-adapter`. |
+
+### Environment variables: nothing to rename
+
+`AUTH_SECRET` keeps its name, and `NEXT_PUBLIC_APP_URL` is reused as the base
+URL. Better Auth would prefer `BETTER_AUTH_SECRET` and `BETTER_AUTH_URL`, but the
+upgrade already signs everybody out, and adding a variable rename on top of that
+buys nothing.
+
+### Two behaviour changes worth knowing
+
+**Signing up no longer sends a magic link.** It creates the account, signs the
+person in, and sends a verification email separately. Same destination, one
+fewer trick in the middle.
+
+**Rate limiting is built in now.** `/sign-in/email` allows three attempts every
+ten seconds out of the box, which is stricter than what the kit did by hand.
+
+### If the build fails on a route you deleted
+
+After the upgrade, `next build` can fail with a missing module pointing at
+`src/app/api/auth/[...nextauth]/route.js`, a file that no longer exists. That is
+a stale build cache remembering the old route name. Delete `.next` and build
+again.
+
+### Getting told when a release lands
+
+Every release is tagged and published, so you do not have to watch this
+repository for commits to know when something ships. On GitHub, open the
+repository, use **Watch**, choose **Custom**, and tick **Releases** only. You
+will be notified when a version is published and stay silent for everything
+else.

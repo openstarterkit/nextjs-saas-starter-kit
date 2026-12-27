@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest"
 import fs from "node:fs"
 import path from "node:path"
 import matter from "gray-matter"
-import { slugify, extractToc, getDocs } from "@/lib/docs"
+import { slugify, extractToc, getDocs, getDocGroups, getDocPager } from "@/lib/docs"
 import { routing } from "@/i18n/routing"
 
 const ROOT = process.cwd()
@@ -47,6 +47,96 @@ describe("docs in another language", () => {
       const translated = doc.file.endsWith(".it.md")
       expect(doc.locale, doc.file).toBe(translated ? "it" : routing.defaultLocale)
     }
+  })
+})
+
+describe("getDocGroups", () => {
+  it("lists every page once, in order, in every language", () => {
+    for (const locale of routing.locales) {
+      const listed = getDocGroups(locale).flatMap((g) => g.docs.map((d) => d.slug))
+      expect(listed).toEqual(getDocs(locale).map((d) => d.slug))
+    }
+  })
+
+  it("gives pages without a group a list with no label", () => {
+    // What content/docs/ ships with: no group anywhere, so nothing changes in
+    // the sidebar of an app that never asked for groups.
+    expect(getDocGroups().map((g) => g.label)).toEqual([undefined])
+  })
+})
+
+describe("getDocPager", () => {
+  it("walks every page in order, with nothing before the first or after the last", () => {
+    const pages = getDocs().map((d) => d.slug)
+    const pagers = pages.map((slug) => getDocPager(slug))
+    expect(pagers.map((p) => p.previous?.slug)).toEqual([undefined, ...pages.slice(0, -1)])
+    expect(pagers.map((p) => p.next?.slug)).toEqual([...pages.slice(1), undefined])
+  })
+
+  it("names the neighbours in the reader's language", () => {
+    const [first] = getDocs("it")
+    expect(getDocPager(first.slug, "it").next?.title).toBe(getDocs("it")[1].title)
+  })
+
+  it("has nothing to offer for a page that does not exist", () => {
+    expect(getDocPager("nope")).toEqual({})
+  })
+})
+
+describe("links between the guides", () => {
+  // A guide moved, split or renamed leaves links behind that still look right
+  // on the page: the browser opens the guide and stays at its top, or lands on
+  // a 404. Every relative link has to name a file that exists, and every
+  // anchor a heading of that file, in GitHub's form or in this site's.
+  const github = (heading: string) =>
+    heading
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, "")
+      .trim()
+      .replace(/\s/g, "-")
+
+  const withoutFences = (text: string) => text.replace(/^```[\s\S]*?^```/gm, "")
+
+  const anchors = (file: string) =>
+    new Set(
+      [...withoutFences(fs.readFileSync(file, "utf8")).matchAll(/^#{1,4}\s+(.+?)\s*#*$/gm)].flatMap(([, h]) => [
+        github(h),
+        slugify(h),
+      ])
+    )
+
+  const files = [
+    "README.md",
+    "CHANGELOG.md",
+    "ROADMAP.md",
+    ...["docs", path.join("content", "docs")].flatMap((dir) =>
+      fs
+        .readdirSync(path.join(ROOT, dir))
+        .filter((f) => f.endsWith(".md"))
+        .map((f) => path.join(dir, f))
+    ),
+  ]
+
+  it.each(files)("%s links only to files and headings that exist", (file) => {
+    const broken: string[] = []
+    const locale = /\.([a-z]{2})\.md$/.exec(file)?.[1]
+    const text = withoutFences(fs.readFileSync(path.join(ROOT, file), "utf8")).replace(/`[^`\n]*`/g, "")
+    for (const [, href] of text.matchAll(/\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      if (/^(https?:|mailto:|\/)/.test(href)) continue
+      const [target, hash] = decodeURIComponent(href).split("#")
+      const full = target ? path.resolve(ROOT, path.dirname(file), target) : path.join(ROOT, file)
+      if (!fs.existsSync(full)) {
+        broken.push(`${href}: no such file`)
+        continue
+      }
+      if (!hash || !full.endsWith(".md")) continue
+      // A translation names the English file and the heading its reader sees:
+      // the site opens the page in the same language, where that heading is.
+      const translated = locale && full.replace(/\.md$/, `.${locale}.md`)
+      const targets = translated && fs.existsSync(translated) ? [translated, full] : [full]
+      if (!targets.some((t) => anchors(t).has(hash))) broken.push(`${href}: no such heading`)
+    }
+    expect(broken, `${file}:\n${broken.join("\n")}`).toEqual([])
   })
 })
 

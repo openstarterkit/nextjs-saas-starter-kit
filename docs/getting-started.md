@@ -58,8 +58,8 @@ Everything else (OAuth, Stripe, email) can wait: the kit degrades gracefully and
 ## 4. Create the tables
 
 ```bash
-npx prisma migrate deploy   # applies the committed migrations
-npx prisma db seed          # six example plans, one inactive (edit prisma/seed.ts later)
+npm run db:migrate   # applies the committed migrations
+npm run db:seed      # six example plans, one inactive (edit prisma/seed.ts later)
 ```
 
 Both read `.env.local`, the same file the app reads.
@@ -70,10 +70,11 @@ Restart `npm run dev` and open the site again. Click **Sign in**: in development
 
 ## 6. Next steps
 
-- Real sign-in methods (Google, GitHub, magic link, email + password): [Configuration](./configuration.md) and [Authentication](./authentication.md)
+- Real sign-in methods (Google, GitHub, magic link, email + password): [OAuth providers](./oauth-providers.md) and [Authentication](./authentication.md)
 - Payments and webhooks: the Stripe section of [Configuration](./configuration.md)
 - Make it yours: your brand lives in `src/config/site.ts` and `src/components/logo.tsx`; swap those two files and the whole app (metadata, navbar, footer, emails, legal pages) follows
 - Ship it: [Deployment](./deployment.md)
+- Something is not working: [Troubleshooting](./troubleshooting.md)
 
 ## 7. Your own code, in TypeScript or JavaScript
 

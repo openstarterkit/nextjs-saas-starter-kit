@@ -1,8 +1,10 @@
 ---
 title: Primi passi
 description: Da git clone all'app che gira, in circa cinque minuti.
+group: Per iniziare
+group_description: Da git clone all'app che gira in circa cinque minuti, e cosa fare quando qualcosa non funziona.
 translated_from: getting-started.md
-source_checksum: ef59818a6544
+source_checksum: 6b730d7b175a
 ---
 
 # Primi passi
@@ -65,8 +67,8 @@ Il resto (OAuth, Stripe, email) può aspettare: il kit funziona lo stesso e ogni
 ## 4. Crea le tabelle
 
 ```bash
-npx prisma migrate deploy   # applica le migrazioni gia in repository
-npx prisma db seed          # sei piani di esempio, uno spento (poi modifica prisma/seed.ts)
+npm run db:migrate   # applica le migrazioni già nel repository
+npm run db:seed      # sei piani di esempio, uno spento (poi modifica prisma/seed.ts)
 ```
 
 Tutti e due leggono `.env.local`, lo stesso file che legge l'app.
@@ -77,10 +79,11 @@ Riavvia `npm run dev` e riapri il sito. Premi **Sign in**: in sviluppo la pagina
 
 ## 6. Da qui in poi
 
-- Metodi di accesso veri (Google, GitHub, magic link, email e password): [Configurazione](./configuration.md) e [Autenticazione](./authentication.md)
+- Metodi di accesso veri (Google, GitHub, magic link, email e password): [Provider OAuth](./oauth-providers.md) e [Autenticazione](./authentication.md)
 - Pagamenti e webhook: la sezione Stripe di [Configurazione](./configuration.md)
 - Fallo tuo: il marchio vive in `src/config/site.ts` e `src/components/logo.tsx`; cambia quei due file e tutta l'app (metadati, navbar, footer, email, pagine legali) segue
 - Mandalo in produzione: [Deployment](./deployment.md)
+- Qualcosa non funziona: [Risoluzione dei problemi](./troubleshooting.md)
 
 ## 7. Il tuo codice, in TypeScript o in JavaScript
 

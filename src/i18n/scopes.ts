@@ -42,6 +42,7 @@ export const MESSAGE_SCOPES = {
     "footer.signup",
     "language",
     "nav",
+    "search",
     "setupVideo",
     "theme",
     "waitlist",

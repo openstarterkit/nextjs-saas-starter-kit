@@ -191,6 +191,18 @@ if (!skipSeo) {
     expect(/^#\s+\S/m.test(body), "no H1 heading")
     return "200 text/plain"
   })
+
+  await check("a guide is served as Markdown", async () => {
+    const link = /\((?:https?:\/\/[^/)]+)(\/docs\/[^)]+\.md)\)/.exec(await (await get("/llms.txt")).text())
+    if (!link) return "no guides listed in llms.txt"
+    const response = await get(link[1])
+    expect(response.status === 200, `${link[1]}: expected 200, got ${response.status}`)
+    expect(
+      response.headers.get("content-type")?.includes("text/markdown"),
+      `content-type is ${response.headers.get("content-type")}`,
+    )
+    return `${link[1]} 200 text/markdown`
+  })
 }
 
 // --- routing guards -------------------------------------------------------

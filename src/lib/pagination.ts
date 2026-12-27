@@ -1,4 +1,14 @@
 /**
+ * One page of a list. A page number outside the range is clamped: it arrives
+ * from a hand-typed URL, and an empty list would look like a broken page.
+ */
+export function pageOf<T>(items: T[], page: number, perPage: number): { items: T[]; page: number; totalPages: number } {
+  const totalPages = Math.max(1, Math.ceil(items.length / perPage))
+  const current = Math.min(Math.max(1, page), totalPages)
+  return { items: items.slice((current - 1) * perPage, current * perPage), page: current, totalPages }
+}
+
+/**
  * Which page buttons a pagination shows: every page while they are few, and
  * past that the first, the last and the neighbours of the current one, with a
  * gap for what is left out: 1 … 4 5 6 … 50.

@@ -9,9 +9,11 @@ import { rehypeShikiPlugin } from "@/lib/shiki"
 import { CodeBlock } from "@/components/blog/code-block"
 import { ChevronRight, Languages } from "lucide-react"
 import { getDocs, getDoc, getDocContent, translatedLocales } from "@/lib/docs"
+import { docMarkdownPath } from "@/lib/docs-markdown"
 import { extractToc, slugify, nodeText } from "@/lib/toc"
 import { OnThisPage } from "@/components/docs/on-this-page"
 import { mapRepoHref, mapRepoMedia } from "@/lib/markdown-links"
+import { DocsPager } from "@/components/docs/docs-pager"
 import { DocMedia } from "@/components/docs/doc-media"
 import { Link } from "@/i18n/navigation"
 import { localeAlternates } from "@/i18n/alternates"
@@ -19,6 +21,7 @@ import { languageName } from "@/i18n/language-name"
 import { siteConfig } from "@/config/site"
 import { pageMetadata } from "@/lib/metadata"
 import { remarkCollapsible } from "@/lib/remark-collapsible"
+import { remarkWholeCode } from "@/lib/remark-whole-code"
 
 // Flatten a heading's React children to plain text, so its anchor id matches
 // the slug the "On this page" outline links to.
@@ -50,7 +53,10 @@ export async function generateMetadata({
       path: `/docs/${slug}`,
     }),
     // localeAlternates carries the language variants as well as the canonical.
-    alternates: localeAlternates(`/docs/${slug}`, locale, translatedLocales(slug)),
+    alternates: {
+      ...localeAlternates(`/docs/${slug}`, locale, translatedLocales(slug)),
+      types: { "text/markdown": `${siteConfig.url}${docMarkdownPath(slug, locale)}` },
+    },
   }
 }
 
@@ -81,12 +87,13 @@ export default async function DocPage({
 
   return (
     <div className="flex gap-10">
+      <div className="min-w-0 flex-1">
       {/* `lang` follows the text, not the URL: on a page that fell back, the
           prose is English inside an Italian document, and the notice above it
           is the one part actually written in the reader's language. */}
       <article
         lang={doc.locale}
-        className="prose min-w-0 max-w-none flex-1 prose-headings:scroll-mt-24 prose-headings:tracking-tight prose-a:underline-offset-4 prose-code:before:content-none prose-code:after:content-none"
+        className="prose max-w-none prose-headings:scroll-mt-24 prose-headings:tracking-tight prose-a:underline-offset-4 prose-code:before:content-none prose-code:after:content-none"
       >
         {untranslated && (
           <div
@@ -98,7 +105,7 @@ export default async function DocPage({
           </div>
         )}
         <ReactMarkdown
-          remarkPlugins={[remarkGfm, remarkCollapsible]}
+          remarkPlugins={[remarkGfm, remarkCollapsible, remarkWholeCode]}
           rehypePlugins={[rehypeShikiPlugin]}
           components={{
             pre: CodeBlock,
@@ -177,6 +184,8 @@ export default async function DocPage({
           {content}
         </ReactMarkdown>
       </article>
+      <DocsPager slug={slug} />
+      </div>
 
       <aside className="hidden w-52 shrink-0 xl:block">
         {/* Same treatment as the guide list on the other side: pinned under

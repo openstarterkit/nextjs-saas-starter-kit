@@ -6,7 +6,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 const readFileSync = vi.fn()
 vi.mock("node:fs", () => ({ default: { readFileSync: (...args: unknown[]) => readFileSync(...args) } }))
 
-const { getChangelog, latestReleaseDate } = await import("@/lib/changelog")
+const { getChangelog, getRelease, latestReleaseDate, releaseDescription } = await import("@/lib/changelog")
 
 const CHANGELOG = `# Changelog
 
@@ -81,6 +81,76 @@ describe("getChangelog", () => {
     const { intro, releases } = getChangelog()
     expect(releases).toEqual([])
     expect(intro).toBe("Nothing released so far.")
+  })
+})
+
+describe("a release on a page of its own", () => {
+  const OPENING = `# Changelog
+
+## [1.3.0] - 2026-07-24
+
+📁 **Projects, with \`archive\`.** Archiving, and a [faster dashboard](./docs/x.md).
+
+### Added
+- **Archive a project**
+
+## [1.2.0] - 2026-07-16
+
+**No emoji here.**
+
+## [1.1.0] - 2026-07-10
+
+### Changed
+- **Bold, but in a list**
+
+## [1.0.0-rc.1] - 2026-07-01
+
+🎉 **First.** Hello.
+`
+  beforeEach(() => {
+    readFileSync.mockReturnValue(OPENING)
+  })
+
+  it("takes the title from the bold sentence, and the rest as the summary", () => {
+    const [release] = getChangelog().releases
+    expect(release.title).toBe("Projects, with archive")
+    expect(release.summary).toBe("Archiving, and a [faster dashboard](./docs/x.md).")
+    expect(release.details).toBe("### Added\n- **Archive a project**")
+  })
+
+  it("keeps the emoji apart from the title, when there is one", () => {
+    const [first, second] = getChangelog().releases
+    expect(first.icon).toMatch(/^\p{Extended_Pictographic}/u)
+    expect(first.title).not.toContain(first.icon)
+    expect(second.icon).toBeUndefined()
+  })
+
+  it("accepts an opening with no emoji and nothing after it", () => {
+    expect(getChangelog().releases[1]).toMatchObject({ title: "No emoji here", summary: "", details: "" })
+  })
+
+  // The entry must keep its whole text when it has no opening sentence.
+  it("falls back to the version, without losing the body", () => {
+    expect(getChangelog().releases[2]).toMatchObject({
+      title: "Version 1.1.0",
+      details: "### Changed\n- **Bold, but in a list**",
+    })
+  })
+
+  it("finds a release by its address, with its neighbours", () => {
+    const found = getRelease("1-2-0")
+    expect(found?.release.version).toBe("1.2.0")
+    expect([found?.older?.version, found?.newer?.version]).toEqual(["1.1.0", "1.3.0"])
+    expect(getRelease("1-3-0")?.newer).toBeUndefined()
+    expect(getRelease("1-0-0-rc-1")?.older).toBeUndefined()
+    expect(getRelease("9-9-9")).toBeUndefined()
+  })
+
+  it("describes a release in plain text, cut at a whole word", () => {
+    const [release, bare] = getChangelog().releases
+    expect(releaseDescription(release)).toBe("Archiving, and a faster dashboard.")
+    expect(releaseDescription(release, 24)).toBe("Archiving, and a faster…")
+    expect(releaseDescription(bare)).toBe("No emoji here")
   })
 })
 

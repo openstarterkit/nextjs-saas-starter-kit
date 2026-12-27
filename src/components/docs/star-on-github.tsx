@@ -44,7 +44,7 @@ export async function StarOnGitHub() {
   ])
 
   return (
-    <div className="mt-24 flex flex-col items-center gap-3 border-t border-border/60 pt-12 text-center">
+    <div className="mt-12 flex flex-col items-center gap-2 border-t border-border/60 pt-8 text-center">
       <a
         href={repo}
         target="_blank"

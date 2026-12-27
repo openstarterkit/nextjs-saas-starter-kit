@@ -82,11 +82,22 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }))
 
+  // Each release keeps the date it shipped. One still being written has none,
+  // and waits for it.
+  const releases: MetadataRoute.Sitemap = getChangelog()
+    .releases.filter((release) => release.date)
+    .map((release) => ({
+      url: `${siteConfig.url}/changelog/${release.slug}`,
+      lastModified: new Date(`${release.date}T00:00:00Z`),
+      changeFrequency: "yearly",
+      priority: 0.5,
+    }))
+
   const categories: MetadataRoute.Sitemap = getCategories().map((c) => ({
     url: `${siteConfig.url}/blog/category/${c.slug}`,
     changeFrequency: "weekly",
     priority: 0.4,
   }))
 
-  return [...staticRoutes, ...docs, ...posts, ...categories]
+  return [...staticRoutes, ...docs, ...posts, ...categories, ...releases]
 }
